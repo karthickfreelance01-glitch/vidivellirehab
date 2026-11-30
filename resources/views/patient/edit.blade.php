@@ -44,8 +44,15 @@
                                 <input type="text" name="name" class="form-control" value="{{ $patient->name }}" required>
                             </div>
                             <div class="col-md-2">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" id="date_of_birth" name="date_of_birth" class="form-control"
+                                       max="{{ date('Y-m-d') }}" value="{{ $patient->date_of_birth ?? '' }}">
+                            </div>
+                            <div class="col-md-1">
                                 <label class="form-label">Age <span class="text-danger">*</span></label>
-                                <input type="number" name="age" class="form-control" min="0" value="{{ $patient->age }}">
+                                <input type="number" id="age" name="age" class="form-control" min="0" max="120"
+                                       value="{{ !empty($patient->date_of_birth) ? \Carbon\Carbon::parse($patient->date_of_birth)->age : $patient->age }}"
+                                       {{ !empty($patient->date_of_birth) ? 'readonly' : '' }}>
                             </div>
 
                             <div class="col-md-3">
@@ -80,9 +87,15 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label">Contact Number <span class="text-danger">*</span></label>
-                                <input type="tel" name="contact_number" class="form-control" maxlength="10"
+                                <label class="form-label">Contact Number 1 <span class="text-danger">*</span></label>
+                                <input type="tel" name="contact_number" class="form-control" maxlength="15"
                                        value="{{ $patient->contact_number }}" required>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Contact Number 2</label>
+                                <input type="tel" name="contact_number_2" class="form-control" maxlength="15"
+                                       placeholder="Alternate number" value="{{ $patient->contact_number_2 ?? '' }}">
                             </div>
 
                             <div class="col-md-3">
@@ -104,7 +117,15 @@
                                 <label class="form-label">Permanent Address</label>
                                 <textarea name="permanent_address" class="form-control" rows="2">{{ $patient->permanent_address }}</textarea>
                             </div>
-                           
+
+                            <div class="col-md-6">
+                                <label class="form-label">Aadhaar Number</label>
+                                <input type="text" id="aadhar_number" name="aadhar_number" class="form-control"
+                                       placeholder="1234 5678 9012" maxlength="14" inputmode="numeric"
+                                       pattern="^\d{4}\s?\d{4}\s?\d{4}$" title="12-digit Aadhaar number"
+                                       value="{{ !empty($patient->aadhar_number) ? trim(chunk_split(preg_replace('/\D/', '', $patient->aadhar_number), 4, ' ')) : '' }}">
+                            </div>
+
                             <div class="col-md-6">
                                 <label class="form-label">Upload New Photo</label>
                                 <input type="file" name="photo" class="form-control" accept="image/*">
@@ -123,11 +144,6 @@
                                 <label class="form-label fw-bold">Monthly (₹)</label>
                                 <input type="number" id="monthly_amount" name="monthly_amount" class="form-control" step="0.01"
                                        value="{{ $bill->monthly_amount ?? 0 }}">
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label fw-bold">Per Day (₹)</label>
-                                <input type="number" id="per_day_amount" name="per_day_amount" class="form-control"
-                                       value="{{ $bill->per_day_amount ?? 0 }}" readonly>
                             </div>
                            
                             <div class="col-md-2">
@@ -201,7 +217,6 @@ $(document).ready(function () {
     function updateBilling(){
         const daysInMonth = getDaysInMonth($('input[name="date_of_admission"]').val()) || 30;
         let monthly = parseFloat($('#monthly_amount').val()) || 0;
-        $('#per_day_amount').val((monthly / 30).toFixed(2));
 
         let pickUp = parseFloat($('#pick_up').val()) || 0;
         let total = monthly + pickUp;
@@ -213,6 +228,27 @@ $(document).ready(function () {
     }
 
     $('#monthly_amount, #pick_up, #received_amount').on('input', updateBilling);
+
+    // Age from Date of Birth
+    function ageFromDob(dob){
+        if(!dob) return '';
+        const b = new Date(dob), t = new Date();
+        let age = t.getFullYear() - b.getFullYear();
+        const m = t.getMonth() - b.getMonth();
+        if (m < 0 || (m === 0 && t.getDate() < b.getDate())) age--;
+        return age >= 0 ? age : '';
+    }
+    $('#date_of_birth').on('change input', function(){
+        const dob = $(this).val();
+        $('#age').prop('readonly', !!dob);
+        if(dob){ $('#age').val(ageFromDob(dob)); }
+    });
+
+    // Aadhaar: digits only, shown as 1234 5678 9012
+    $('#aadhar_number').on('input', function(){
+        const d = this.value.replace(/\D/g,'').slice(0,12);
+        this.value = d.replace(/(\d{4})(?=\d)/g,'$1 ');
+    });
     updateBilling();
 
     // AJAX Update

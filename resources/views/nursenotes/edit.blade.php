@@ -64,6 +64,10 @@
                         </div>
 
                         <div class="col-md-12">
+                            @include('nursenotes._progress', ['note' => $note])
+                        </div>
+
+                        <div class="col-md-12">
                             <label class="form-label">Notes</label>
                             <textarea name="notes" rows="3" class="form-control">{{ $note->notes }}</textarea>
                         </div>

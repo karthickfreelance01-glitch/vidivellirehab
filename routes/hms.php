@@ -42,6 +42,8 @@ use App\Http\Controllers\EmergencyCallController;
 use App\Http\Controllers\PatientexpensesController;
 use App\Http\Controllers\InternshipController;
 use App\Http\Controllers\FollowUpController;
+use App\Http\Controllers\PatientAccountController;
+use App\Http\Controllers\PsychologistnotesController;
 
 Route::middleware(['auth', 'role:admin,staff'])->group(function () {
 
@@ -360,4 +362,24 @@ Route::post('internships/update/{id}', [InternshipController::class,'update']);
 
 Route::get('internships/delete/{id}', [InternshipController::class,'delete']);
 Route::get('internships/view/{id}', [InternshipController::class,'view']);
+
+    /* ---------- FL-5 (30-11-2026) ---------- */
+
+    // Nurse charges (blood test / hospital bill) & payments -> patient bill + outstanding
+    Route::get('patient-account', [PatientAccountController::class, 'index'])->name('patient.account');
+    Route::post('patient-account/charge', [PatientAccountController::class, 'storeCharge'])->name('patient.account.charge');
+    Route::post('patient-account/payment', [PatientAccountController::class, 'storePayment'])->name('patient.account.payment');
+    Route::post('patient-account/charge/{id}/delete', [PatientAccountController::class, 'destroyCharge'])->name('patient.account.charge.delete');
+
+    // Psychologist notes (progress sheet)
+    Route::get('psychologist-notes', [PsychologistnotesController::class, 'index'])->name('psychologistnotes.index');
+    Route::get('psychologist-notes/create', [PsychologistnotesController::class, 'create'])->name('psychologistnotes.create');
+    Route::post('psychologist-notes/store', [PsychologistnotesController::class, 'store'])->name('psychologistnotes.store');
+    Route::get('psychologist-notes/{id}/edit', [PsychologistnotesController::class, 'edit'])->name('psychologistnotes.edit');
+    Route::post('psychologist-notes/{id}/update', [PsychologistnotesController::class, 'update'])->name('psychologistnotes.update');
+    Route::delete('psychologist-notes/{id}', [PsychologistnotesController::class, 'destroy'])->name('psychologistnotes.destroy');
+
+    // Medicine issue edit / delete — the URLs the existing views post to
+    Route::post('medicine-issues/update/{id}', [MedicineIssueController::class, 'update']);
+    Route::delete('medicine-issues/delete/{id}', [MedicineIssueController::class, 'destroy']);
 });

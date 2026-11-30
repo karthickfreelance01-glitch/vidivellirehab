@@ -42,8 +42,13 @@
                                 <input type="text" name="name" class="form-control" placeholder="Full Name" required >
                             </div>
                             <div class="col-md-2">
+                                <label class="form-label">Date of Birth</label>
+                                <input type="date" id="date_of_birth" name="date_of_birth" class="form-control" max="{{ date('Y-m-d') }}">
+                            </div>
+                            <div class="col-md-1">
                                 <label class="form-label">Age <span class="text-danger">*</span></label>
-                                <input type="number" name="age" class="form-control" min="0" >
+                                <input type="number" id="age" name="age" class="form-control" min="0" max="120" required>
+                                <small class="text-muted d-none" id="ageAutoNote">auto</small>
                             </div>
                             
 
@@ -79,10 +84,17 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label">Contact Number <span class="text-danger">*</span></label>
+                                <label class="form-label">Contact Number 1 <span class="text-danger">*</span></label>
                                 <input type="tel" name="contact_number" class="form-control"
                                        placeholder="9999999999" maxlength="10" pattern="^\d{10}$"
                                        oninput="this.value=this.value.replace(/[^0-9]/g,'')" required>
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Contact Number 2</label>
+                                <input type="tel" name="contact_number_2" class="form-control"
+                                       placeholder="Alternate number" maxlength="10" pattern="^\d{10}$"
+                                       oninput="this.value=this.value.replace(/[^0-9]/g,'')">
                             </div>
 
                             <div class="col-md-3">
@@ -108,11 +120,12 @@
                                 <label class="form-label">Permanent Address</label>
                                 <textarea name="permanent_address" class="form-control" rows="2"></textarea>
                             </div>
-                            <!--<div class="col-md-6">-->
-                            <!--    <label class="form-label">Aadhar Number</label>-->
-                            <!--    <input type="text" name="aadhar_number" class="form-control" placeholder="123456789012"-->
-                            <!--           pattern="\d{12}">-->
-                            <!--</div>-->
+                            <div class="col-md-6">
+                                <label class="form-label">Aadhaar Number</label>
+                                <input type="text" id="aadhar_number" name="aadhar_number" class="form-control"
+                                       placeholder="1234 5678 9012" maxlength="14" inputmode="numeric"
+                                       pattern="^\d{4}\s?\d{4}\s?\d{4}$" title="12-digit Aadhaar number">
+                            </div>
                             <div class="col-md-6">
                                 <label class="form-label">Upload Photo</label>
                                 <input type="file" name="photo" class="form-control" accept="image/*">
@@ -141,10 +154,6 @@
                             <div class="col-md-2">
                                 <label class="form-label fw-bold">Monthly (₹)</label>
                                 <input type="number" id="monthly_amount" name="monthly_amount" class="form-control" step="0.01"  required>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label fw-bold">Per Day (₹)</label>
-                                <input type="number" id="per_day_amount" name="per_day_amount" class="form-control" step="0.01" min="0" value="0" readonly>
                             </div>
                             <!--<div class="col-md-2">-->
                             <!--    <label class="form-label fw-bold">Pick Up (₹)</label>-->
@@ -238,10 +247,6 @@ $(document).ready(function () {
         const daysInMonth = getDaysInMonth($('#date_of_admission').val()) || 30;
 
         let monthly = parseFloat($('#monthly_amount').val()) || 0;
-        let perDay = parseFloat($('#per_day_amount').val()) || 0;
-
-        // Update per day if monthly changed
-        $('#per_day_amount').val((monthly / 30).toFixed(2));
 
         let pickUp = parseFloat($('#pick_up').val()) || 0;
         let medicine = parseFloat($('#medicine').val()) || 0;
@@ -255,15 +260,33 @@ $(document).ready(function () {
         $('#pending_amount').val(pending >= 0 ? pending.toFixed(2) : 0);
     }
 
-    function updateMonthlyFromPerDay(){
-        const daysInMonth = getDaysInMonth($('#date_of_admission').val()) || 30;
-        const perDay = parseFloat($('#per_day_amount').val()) || 0;
-        $('#monthly_amount').val((perDay * daysInMonth).toFixed(2));
-        updateBilling();
-    }
-
     $('#monthly_amount, #pick_up, #medicine, #other_expense, #received_amount').on('input', updateBilling);
-    $('#per_day_amount').on('input', updateMonthlyFromPerDay);
+
+    // --- Age from Date of Birth ---
+    function ageFromDob(dob){
+        if(!dob) return '';
+        const b = new Date(dob), t = new Date();
+        let age = t.getFullYear() - b.getFullYear();
+        const m = t.getMonth() - b.getMonth();
+        if (m < 0 || (m === 0 && t.getDate() < b.getDate())) age--;
+        return age >= 0 ? age : '';
+    }
+    $('#date_of_birth').on('change input', function(){
+        const dob = $(this).val();
+        if(dob){
+            $('#age').val(ageFromDob(dob)).prop('readonly', true);
+            $('#ageAutoNote').removeClass('d-none');
+        } else {
+            $('#age').prop('readonly', false);
+            $('#ageAutoNote').addClass('d-none');
+        }
+    });
+
+    // Aadhaar: digits only, shown as 1234 5678 9012
+    $('#aadhar_number').on('input', function(){
+        const d = this.value.replace(/\D/g,'').slice(0,12);
+        this.value = d.replace(/(\d{4})(?=\d)/g,'$1 ');
+    });
 
     updateBilling();
 

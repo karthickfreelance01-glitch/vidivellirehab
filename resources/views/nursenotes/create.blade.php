@@ -51,6 +51,10 @@
 
                         <hr class="my-4">
 
+                        @include('nursenotes._progress')
+
+                        <hr class="my-4">
+
                         <!-- Notes Section -->
                         <div class="section-title mb-3">📝 Nurse’s Notes</div>
                         <div class="mb-4">

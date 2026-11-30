@@ -48,6 +48,8 @@
 
                         <hr class="my-3">
 
+                        @include('counsellornotes._progress')
+
                         <!-- Counselling Fields -->
                         <div class="section-title mb-3">🧠 Counselling Details</div>
                         <div class="mb-3">

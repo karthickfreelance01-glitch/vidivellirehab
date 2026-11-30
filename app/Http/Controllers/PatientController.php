@@ -95,13 +95,16 @@ class PatientController extends Controller
 
   public function store(Request $request)
 {
+    $request->validate($this->patientRules());
+
     // 1️⃣ Insert into patients table
     $patientData = $request->only([
     'ip_number', 'date_of_admission', 'time_of_admission', 'duration_month',
-    'name', 'age', 'gender', 'marital_status', 'occupation',
-    'admitted_by', 'contact_number', 'referral_source',
-    'present_address', 'permanent_address', 'blood_group', 'staff_name'
+    'name', 'age', 'date_of_birth', 'gender', 'marital_status', 'occupation',
+    'admitted_by', 'contact_number', 'contact_number_2', 'aadhar_number', 'referral_source',
+    'patient_case', 'present_address', 'permanent_address', 'blood_group', 'staff_name'
 ]);
+    $patientData = $this->withAgeFromDob($patientData);
 
     // Handle photo upload
     if ($request->hasFile('photo')) {
@@ -137,7 +140,9 @@ class PatientController extends Controller
     // 4️⃣ Create monthly bill (from admission date to +1 month)
     $admissionDate = Carbon::parse($request->date_of_admission);
     $nextMonthDate = $admissionDate->copy()->addMonth();
-    $per_day = $request->per_day_amount ?? 0;
+    // Per-day fee is no longer entered/calculated on the registration form.
+    // The column is kept as monthly / 30 only so the existing discharge screens work unchanged.
+    $per_day = round($monthlyAmount / 30, 2);
     $monthlyBills = [
         [
             'from_date' => $admissionDate->format('Y-m-d'),
@@ -241,6 +246,33 @@ class PatientController extends Controller
 //     ]);
 // }
 
+
+    /** Validation shared by register / edit patient (FL-5 fields). */
+    protected function patientRules(): array
+    {
+        return [
+            'contact_number'   => 'required|digits:10',
+            'contact_number_2' => 'nullable|digits:10',
+            'aadhar_number'    => ['nullable', 'regex:/^\d{4}\s?\d{4}\s?\d{4}$/'],
+            'date_of_birth'    => 'nullable|date|before_or_equal:today',
+            'age'              => 'nullable|integer|min:0|max:120',
+        ];
+    }
+
+    /** Clean Aadhaar (digits only) and work out age from date of birth. */
+    protected function withAgeFromDob(array $data): array
+    {
+        if (!empty($data['aadhar_number'])) {
+            $data['aadhar_number'] = preg_replace('/\D/', '', $data['aadhar_number']);
+        }
+        if (!empty($data['date_of_birth'])) {
+            $data['age'] = Carbon::parse($data['date_of_birth'])->age;
+        }
+        if (array_key_exists('age', $data) && $data['age'] === '') {
+            $data['age'] = null;
+        }
+        return $data;
+    }
 
     // 🔹 Add payment (update billing)
     public function addPayment(Request $request)
@@ -514,7 +546,6 @@ public function addMonthlyBill(Request $request)
     if (!$bill) {
         $bill = (object) [
             'monthly_amount'   => 0,
-            'per_day_amount'   => 0,
             'pick_up'          => 0,
             'total_amount'     => 0,
             'received_amount'  => 0,
@@ -542,12 +573,14 @@ public function update(Request $request, $id)
         'marital_status' => 'nullable|string|max:50',
         'occupation' => 'nullable|string|max:255',
         'admitted_by' => 'nullable|string|max:255',
-        'contact_number' => 'nullable|string|max:20',
+        'contact_number' => 'required|string|max:15',
+        'contact_number_2' => 'nullable|string|max:15',
+        'aadhar_number' => ['nullable', 'regex:/^\d{4}\s?\d{4}\s?\d{4}$/'],
+        'date_of_birth' => 'nullable|date|before_or_equal:today',
         'referral_source' => 'nullable|string|max:255',
         'present_address' => 'nullable|string|max:500',
         'permanent_address' => 'nullable|string|max:500',
         'monthly_amount' => 'nullable|numeric|min:0',
-        'per_day_amount' => 'nullable|numeric|min:0',
         'pick_up' => 'nullable|numeric|min:0',
         'medicine' => 'nullable|numeric|min:0',
         'other_expense' => 'nullable|numeric|min:0',
@@ -560,10 +593,11 @@ public function update(Request $request, $id)
     // 2️⃣ Update patient details
     $patientData = $request->only([
         'ip_number', 'date_of_admission', 'time_of_admission','duration_month',
-        'name', 'age', 'gender', 'marital_status', 'occupation',
-        'admitted_by', 'contact_number', 'referral_source',
+        'name', 'age', 'date_of_birth', 'gender', 'marital_status', 'occupation',
+        'admitted_by', 'contact_number', 'contact_number_2', 'aadhar_number', 'referral_source',
         'present_address', 'permanent_address'
     ]);
+    $patientData = $this->withAgeFromDob($patientData);
 
     // Handle photo upload if new file given
     if ($request->hasFile('photo')) {
@@ -577,7 +611,7 @@ public function update(Request $request, $id)
 
     // 3️⃣ Billing calculations
     $monthlyAmount = $request->monthly_amount ?? 0;
-    $per_day = $request->per_day_amount ?? 0;
+    $per_day = round($monthlyAmount / 30, 2); // not entered any more; kept for discharge screens
     $pickup = $request->pick_up ?? 0;
     $medicine = $request->medicine ?? 0;
     $other = $request->other_expense ?? 0;

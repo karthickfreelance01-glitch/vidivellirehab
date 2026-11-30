@@ -28,7 +28,8 @@ class NursenotesController extends Controller
     public function create()
     {
         $patients = DB::table('patients')->where('discharge_status','Pending')->get();
-        return view('nursenotes.create', compact('patients'));
+        $staff = DB::table('staff')->orderBy('staff_name')->get();
+        return view('nursenotes.create', compact('patients', 'staff'));
     }
 
     // ✅ Store
@@ -71,6 +72,16 @@ class NursenotesController extends Controller
             'pr' => $request->pr,
             'temp' => $request->temp,
             'spo2' => $request->spo2,
+            'staff_id' => $request->staff_id ?: null,
+            'shift' => $request->shift,
+            'general_condition' => $request->general_condition,
+            'sleep' => $request->sleep,
+            'appetite' => $request->appetite,
+            'bowel_bladder' => $request->bowel_bladder,
+            'medication_compliance' => $request->medication_compliance,
+            'withdrawal_symptoms' => $request->withdrawal_symptoms,
+            'behaviour' => $request->behaviour,
+            'progress_status' => $request->progress_status,
             'notes' => $request->notes,
             'document' => $filePath, // Save relative file path
             'created_at' => now(),
@@ -86,12 +97,13 @@ class NursenotesController extends Controller
     {
         $note = DB::table('nurse_notes')->find($id);
         $patients = DB::table('patients')->get();
+        $staff = DB::table('staff')->orderBy('staff_name')->get();
 
         if (!$note) {
             return redirect()->route('nursenotes.index')->with('error', 'Nurse note not found.');
         }
 
-        return view('nursenotes.edit', compact('note', 'patients'));
+        return view('nursenotes.edit', compact('note', 'patients', 'staff'));
     }
 
     // ✅ Update record
@@ -111,6 +123,16 @@ class NursenotesController extends Controller
             'pr' => $request->pr,
             'temp' => $request->temp,
             'spo2' => $request->spo2,
+            'staff_id' => $request->staff_id ?: null,
+            'shift' => $request->shift,
+            'general_condition' => $request->general_condition,
+            'sleep' => $request->sleep,
+            'appetite' => $request->appetite,
+            'bowel_bladder' => $request->bowel_bladder,
+            'medication_compliance' => $request->medication_compliance,
+            'withdrawal_symptoms' => $request->withdrawal_symptoms,
+            'behaviour' => $request->behaviour,
+            'progress_status' => $request->progress_status,
             'notes' => $request->notes,
             'updated_at' => now(),
         ]);

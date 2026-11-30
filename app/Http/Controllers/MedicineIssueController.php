@@ -4,6 +4,9 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Support\MedicineStock;
+use App\Support\PatientLedger;
 
 class MedicineIssueController extends Controller
 {
@@ -83,143 +86,139 @@ public function index()
     // Show form to create new issue
     public function create()
     {
-        // Fetch patients
-        $patients = DB::table('patients')->select('id', 'name', 'date_of_admission','ip_number')->get();
+        $patients = DB::table('patients')
+            ->where('discharge_status', 'Pending')
+            ->select('id', 'name', 'date_of_admission', 'ip_number')
+            ->get();
 
-        // Fetch drugs with current stock > 0
+        // medicines.stock is the live stock (purchases added, issues already deducted)
         $drugs = DB::table('medicines')
-            ->leftJoin('medicine_issues', 'medicines.id', '=', 'medicine_issues.drug_id')
-            ->select(
-                'medicines.id',
-                'medicines.drug_name',
-                'medicines.selling_price',
-                'medicines.stock',
-                DB::raw('IFNULL(SUM(medicine_issues.drug_count), 0) as issued_count')
-            )
-            ->groupBy('medicines.id', 'medicines.drug_name', 'medicines.stock',
-            'medicines.selling_price')
+            ->select('id', 'drug_name', 'selling_price', 'stock')
+            ->orderBy('drug_name')
             ->get()
-            ->map(function($item) {
-                $item->current_stock = $item->stock - $item->issued_count;
+            ->map(function ($item) {
+                $item->current_stock = max((int) $item->stock, 0);
                 return $item;
             });
-            
-
 
         return view('medicine_issues.create', compact('patients', 'drugs'));
     }
 
-    // Store medicine issue
-//  public function store(Request $request)
-// {
-//     // Validate input
-//     $request->validate([
-//         'patient_id' => 'required|exists:patients,id',
-//         'drugs.*.id' => 'required|exists:medicines,id',
-//         'drugs.*.count' => 'required|integer|min:1',
-//         'issue_time' => 'required',
-//         'issue_date' => 'required|date',
-//     ]);
+    /**
+     * Issue medicines to a patient.
+     * In ONE transaction: stock goes down, the issue + medicine bill are saved and the
+     * medicine cost is added to the patient's bill (patient_billings). If anything fails
+     * (e.g. not enough stock) nothing is saved.
+     */
+    public function store(Request $request)
+    {
+        $request->validate([
+            'patient_id'          => 'required|exists:patients,id',
+            'drugs'               => 'required|array|min:1',
+            'drugs.*.id'          => 'required|exists:medicines,id',
+            'drugs.*.count'       => 'required|integer|min:1',
+            'hospital_account_id' => 'required',
+            'payment_mode'        => 'required',
+            'initial_payment'     => 'nullable|numeric|min:0',
+        ]);
 
-//     // Insert each drug as a separate row
-//     foreach ($request->drugs as $drug) {
-//         DB::table('medicine_issues')->insert([
-//             'patient_id' => $request->patient_id,
-//             'drug_id'    => $drug['id'],
-//             'drug_count' => $drug['count'],
-//             'issue_time' => $request->issue_time,
-//             'issue_date' => $request->issue_date,
-//             'created_at' => now(),
-//             'updated_at' => now(),
-//         ]);
-//     }
+        try {
+            $billId = DB::transaction(function () use ($request) {
+                $billId = 'BILL' . date('YmdHis');
+                while (DB::table('medicine_bill')->where('bill_id', $billId)->exists()) {
+                    $billId = 'BILL' . date('YmdHis') . random_int(10, 99);
+                }
 
-//     return redirect('medicine-issues')->with('success', 'Medicine issued successfully!');
-// }
+                $issueDate = $request->issue_date ?: ($request->from_date ?: now()->toDateString());
+                $overallTotal = $this->issueLines($request, $billId, $issueDate);
 
-   public function store(Request $request)
-{
-    
-    $request->validate([
-        'patient_id' => 'required',
-        
-        'drugs' => 'required|array|min:1',
-        'drugs.*.id' => 'required',
-        'drugs.*.count' => 'required|numeric|min:1',
-        'hospital_account_id' => 'required',
-        'payment_mode' => 'required',
-    ]);
+                $finalAmount    = round($overallTotal);
+                $roundOff       = $finalAmount - $overallTotal;
+                $initialPayment = (float) ($request->initial_payment ?? 0);
 
-    // 2. ✅ Database Transaction Start
-    DB::beginTransaction();
+                DB::table('medicine_bill')->insert([
+                    'bill_id'          => $billId,
+                    'hospital_account' => $request->hospital_account_id,
+                    'patient_id'       => $request->patient_id,
+                    'overall_total'    => $overallTotal,
+                    'round_off'        => $roundOff,
+                    'final_amount'     => $finalAmount,
+                    'payment_mode'     => $request->payment_mode,
+                    'initial_payment'  => $initialPayment,
+                    'pending_payment'  => max($finalAmount - $initialPayment, 0),
+                    'issue_date'       => $issueDate,
+                    'from_date'        => $request->from_date,
+                    'to_date'          => $request->to_date,
+                    'issue_time'       => $request->issue_time,
+                    'created_at'       => now(),
+                    'updated_at'       => now(),
+                ]);
 
-    try {
-        // Unique Bill ID generation
-        $billId = 'BILL' . date('YmdHis');
+                // Medicine cost -> patient's bill
+                PatientLedger::syncMedicineBill($billId);
 
-        // 3. ✅ Totals Calculation logic
-        $overallTotal = 0;
-        foreach ($request->drugs as $drug) {
-            $linePrice = $drug['price'] ?? 0;
-            $lineCount = $drug['count'] ?? 0;
-            $lineTotal = $linePrice * $lineCount;
-            $overallTotal += $lineTotal;
+                return $billId;
+            });
+        } catch (\RuntimeException $e) {
+            return back()->with('error', $e->getMessage())->withInput();
+        } catch (\Throwable $e) {
+            Log::error('Medicine Issue Error: ' . $e->getMessage());
+            return back()->with('error', 'Something went wrong! ' . $e->getMessage())->withInput();
         }
 
-        $finalAmount = round($overallTotal);
-        $roundOff = $finalAmount - $overallTotal;
-        $initialPayment = $request->initial_payment ?? 0;
-        $pendingPayment = $finalAmount - $initialPayment;
+        return redirect('medicine-issues')->with('success', "Bill ($billId) saved. Stock reduced and the medicine cost added to the patient's bill.");
+    }
 
-        // 4. ✅ Insert into 'medicine_issues' table (Looping through drugs)
+    /**
+     * Insert medicine_issues rows for the request and take them out of stock.
+     * Returns the overall total. Must run inside a transaction.
+     */
+    protected function issueLines(Request $request, string $billId, ?string $issueDate): float
+    {
+        $overallTotal = 0;
+        $lines = 0;
+
         foreach ($request->drugs as $drug) {
+            if (empty($drug['id']) || (int) ($drug['count'] ?? 0) < 1) {
+                continue;
+            }
+
+            $medicine = DB::table('medicines')->where('id', $drug['id'])->first();
+            $count = (int) $drug['count'];
+            $price = isset($drug['price']) && $drug['price'] !== '' ? (float) $drug['price'] : (float) ($medicine->selling_price ?? 0);
+
+            // Stock goes down (throws if not enough stock -> whole save is rolled back)
+            MedicineStock::issue((int) $drug['id'], $count, [
+                'patient_id' => $request->patient_id,
+                'reference'  => $billId,
+            ]);
+
             DB::table('medicine_issues')->insert([
                 'bill_id'    => $billId,
                 'patient_id' => $request->patient_id,
                 'drug_id'    => $drug['id'],
-                'drug_count' => $drug['count'],
+                'drug_count' => $count,
                 'complaints' => $drug['complaints'] ?? null,
-                'price'      => $drug['price'] ?? 0,
-                'line_total' => ($drug['price'] ?? 0) * ($drug['count'] ?? 0),
+                'price'      => $price,
+                'line_total' => $price * $count,
+                'issue_date' => $issueDate,
+                'issue_time' => $request->issue_time,
+                'from_date'  => $request->from_date,
+                'to_date'    => $request->to_date,
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
-            
-            // (Optional) Inga stock minus panna logic venum na add panniko
-            // DB::table('drugs')->where('id', $drug['id'])->decrement('current_stock', $drug['count']);
+
+            $overallTotal += $price * $count;
+            $lines++;
         }
 
-        // 5. ✅ Insert into 'medicine_bill' table with From & To Dates
-        DB::table('medicine_bill')->insert([
-            'bill_id'          => $billId,
-            'hospital_account' => $request->hospital_account_id,
-            'patient_id'       => $request->patient_id,
-            'overall_total'    => $overallTotal,
-            'round_off'        => $roundOff,
-            'final_amount'     => $finalAmount,
-            'payment_mode'     => $request->payment_mode,
-            'initial_payment'  => $initialPayment,
-            'pending_payment'  => $pendingPayment,
-            'from_date'        => $request->from_date, // New Field
-            'to_date'          => $request->to_date,   // New Field
-            'issue_time'       => $request->issue_time,
-            'created_at'       => now(),
-            'updated_at'       => now(),
-        ]);
+        if ($lines === 0) {
+            throw new \RuntimeException('Add at least one medicine with a quantity.');
+        }
 
-        // Ellam correct-ah iruntha save pannu
-        DB::commit();
-
-        return redirect('medicine-issues')->with('success', "Bill ($billId) generated successfully from $request->from_date to $request->to_date!");
-
-    } catch (\Exception $e) {
-        // Error vantha logic-ah cancel pannu
-        DB::rollback();
-        Log::error("Medicine Issue Error: " . $e->getMessage());
-
-        return back()->with('error', 'Something went wrong! ' . $e->getMessage())->withInput();
+        return $overallTotal;
     }
-}
 
      public function discharge($id)
     {
@@ -255,144 +254,123 @@ public function index()
     }
 
     // Show edit form
-   public function edit($bill_id)
+    public function edit($bill_id)
     {
-        // Fetch the main bill
-        $bill = DB::table('medicine_bill')
-            ->where('bill_id', $bill_id)
-            ->first();
+        $bill = DB::table('medicine_bill')->where('bill_id', $bill_id)->orderBy('id')->first();
 
         if (!$bill) {
             return redirect()->back()->with('error', 'Bill not found');
         }
 
-        // Fetch patient info
-        $patient = DB::table('patients')->where('id', $bill->patient_id)->first();
+        $patient  = DB::table('patients')->where('id', $bill->patient_id)->first();
+        $patients = DB::table('patients')->select('id', 'name', 'date_of_admission', 'ip_number')->get();
 
-        // Fetch all patients for dropdown
-        $patients = DB::table('patients')->select('id', 'name', 'date_of_admission')->get();
+        $issuedDrugs = DB::table('medicine_issues')->where('bill_id', $bill_id)->get();
 
-        // Fetch all medicines with current stock
+        // Quantity already issued on THIS bill is available again while editing it
+        $inThisBill = $issuedDrugs->groupBy('drug_id')->map(fn ($rows) => $rows->sum('drug_count'));
+
         $drugs = DB::table('medicines')
-            ->leftJoin('medicine_issues', 'medicines.id', '=', 'medicine_issues.drug_id')
-            ->select(
-                'medicines.id',
-                'medicines.drug_name',
-                'medicines.selling_price',
-                'medicines.stock',
-                DB::raw('IFNULL(SUM(medicine_issues.drug_count), 0) as issued_count')
-            )
-            ->groupBy('medicines.id', 'medicines.drug_name', 'medicines.stock', 'medicines.selling_price')
+            ->select('id', 'drug_name', 'selling_price', 'stock')
+            ->orderBy('drug_name')
             ->get()
-            ->map(function($item) {
-                $item->current_stock = $item->stock - $item->issued_count;
+            ->map(function ($item) use ($inThisBill) {
+                $item->current_stock = max((int) $item->stock + (int) ($inThisBill[$item->id] ?? 0), 0);
                 return $item;
             });
 
-        // Fetch issued medicines for this bill
-        $issuedDrugs = DB::table('medicine_issues')
-            ->where('bill_id', $bill_id)
-            ->get();
-
         return view('medicine_issues.edit', compact('bill', 'patient', 'patients', 'drugs', 'issuedDrugs'));
     }
-    // Update medicine issue
-   public function update(Request $request, $bill_id)
-{
-    // 1. Debugging: See if the data even reaches here
-    // dd($request->all()); 
 
-   
+    // Update medicine issue: old quantities go back to stock, new ones come out, patient bill re-synced
+    public function update(Request $request, $bill_id)
+    {
+        $request->validate([
+            'patient_id'      => 'required|exists:patients,id',
+            'drugs'           => 'required|array|min:1',
+            'drugs.*.id'      => 'required|exists:medicines,id',
+            'drugs.*.count'   => 'required|integer|min:1',
+            'initial_payment' => 'nullable|numeric|min:0',
+        ]);
 
-    try {
-        DB::transaction(function () use ($request, $bill_id) {
-            $overallTotal = 0;
-            foreach ($request->drugs as $drug) {
-                $overallTotal += ($drug['count'] * ($drug['price'] ?? 0));
-            }
+        try {
+            DB::transaction(function () use ($request, $bill_id) {
+                $header = DB::table('medicine_bill')->where('bill_id', $bill_id)->orderBy('id')->lockForUpdate()->first();
+                if (!$header) {
+                    throw new \RuntimeException('Bill not found.');
+                }
 
-            $finalAmount = round($overallTotal);
-            $roundOff = $finalAmount - $overallTotal;
-            $initialPayment = $request->initial_payment ?? 0;
-            $pendingPayment = $finalAmount - $initialPayment;
+                // 1. Put the old quantities back into stock
+                foreach (DB::table('medicine_issues')->where('bill_id', $bill_id)->get() as $old) {
+                    MedicineStock::add((int) $old->drug_id, (int) $old->drug_count, 'issue_reversal', [
+                        'patient_id' => $old->patient_id,
+                        'reference'  => $bill_id,
+                        'note'       => 'Medicine issue edited',
+                    ]);
+                }
+                DB::table('medicine_issues')->where('bill_id', $bill_id)->delete();
 
-            // Update Main Bill
-            $updated = DB::table('medicine_bill')
-                ->where('bill_id', $bill_id)
-                ->update([
-                    'patient_id'      => $request->patient_id,
+                // 2. Issue the new quantities
+                $issueDate    = $request->issue_date ?: ($header->issue_date ?: ($request->from_date ?: now()->toDateString()));
+                $overallTotal = $this->issueLines($request, $bill_id, $issueDate);
+
+                $finalAmount    = round($overallTotal);
+                $roundOff       = $finalAmount - $overallTotal;
+                $initialPayment = (float) ($request->initial_payment ?? 0);
+
+                // 3. Update the bill header only (later rows of the same bill_id are payments)
+                DB::table('medicine_bill')->where('id', $header->id)->update([
                     'from_date'       => $request->from_date,
                     'to_date'         => $request->to_date,
                     'overall_total'   => $overallTotal,
                     'round_off'       => $roundOff,
                     'final_amount'    => $finalAmount,
-                    'payment_mode'    => $request->payment_mode,
+                    'payment_mode'    => $request->payment_mode ?: $header->payment_mode,
                     'initial_payment' => $initialPayment,
-                    'pending_payment' => $pendingPayment,
-                    'issue_date'      => $request->issue_date,
+                    'issue_date'      => $issueDate,
                     'issue_time'      => $request->issue_time,
                     'updated_at'      => now(),
                 ]);
+                DB::table('medicine_bill')->where('bill_id', $bill_id)->update(['patient_id' => $request->patient_id]);
 
-            // Sync Drugs
-            DB::table('medicine_issues')->where('bill_id', $bill_id)->delete();
+                // 4. Patient's bill
+                PatientLedger::syncMedicineBill($bill_id);
+            });
+        } catch (\Throwable $e) {
+            return back()->with('error', $e->getMessage())->withInput();
+        }
 
-            $insertData = [];
-            foreach ($request->drugs as $drug) {
-                if (!empty($drug['id'])) {
-                    $insertData[] = [
-                        'bill_id'    => $bill_id,
-                        'patient_id' => $request->patient_id,
-                        'drug_id'    => $drug['id'],
-                        'drug_count' => $drug['count'],
-                        'price'      => $drug['price'] ?? 0,
-                        'line_total' => ($drug['count'] * ($drug['price'] ?? 0)),
-                        'issue_date' => $request->issue_date,
-                        'issue_time' => $request->issue_time,
-                        'created_at' => now(),
-                        'updated_at' => now(),
-                    ];
+        return redirect('medicine-issues')->with('success', 'Updated successfully. Stock and patient bill adjusted.');
+    }
+
+
+    // Delete medicine issue: quantities back to stock, medicine removed from the patient's bill
+    public function destroy($bill_id)
+    {
+        try {
+            DB::transaction(function () use ($bill_id) {
+                $items = DB::table('medicine_issues')->where('bill_id', $bill_id)->get();
+
+                foreach ($items as $item) {
+                    MedicineStock::add((int) $item->drug_id, (int) $item->drug_count, 'issue_reversal', [
+                        'patient_id' => $item->patient_id,
+                        'reference'  => $bill_id,
+                        'note'       => 'Medicine issue deleted',
+                    ]);
                 }
-            }
-            DB::table('medicine_issues')->insert($insertData);
-        });
 
-        return redirect('medicine-issues')->with('success', 'Updated Successfully!');
+                DB::table('medicine_issues')->where('bill_id', $bill_id)->delete();
+                DB::table('medicine_bill')->where('bill_id', $bill_id)->delete();
 
-    } catch (\Exception $e) {
-        // This will stop the page and show you EXACTLY what went wrong
-        dd($e->getMessage());
+                PatientLedger::syncMedicineBill($bill_id); // removes it from patient_billings
+            });
+
+            return redirect('medicine-issues')->with('success', 'Bill deleted, stock returned and patient bill updated.');
+
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', 'Delete failed: ' . $e->getMessage());
+        }
     }
-}
-
-
-    // Delete medicine issue
-  public function destroy($bill_id)
-{
-    try {
-        DB::transaction(function () use ($bill_id) {
-            // 1. Get issued drugs to put stock back
-            $items = DB::table('medicine_issues')->where('bill_id', $bill_id)->get();
-
-            foreach ($items as $item) {
-                DB::table('medicines')
-                    ->where('id', $item->drug_id)
-                    ->increment('stock', $item->drug_count); // Use 'stock' or 'current_stock' based on your table
-            }
-
-            // 2. Delete child records (Medicine Issues)
-            DB::table('medicine_issues')->where('bill_id', $bill_id)->delete();
-
-            // 3. Delete parent record (The Bill)
-            DB::table('medicine_bill')->where('bill_id', $bill_id)->delete();
-        });
-
-        return redirect('medicine-issues')->with('success', 'Bill deleted and stock updated successfully!');
-
-    } catch (\Exception $e) {
-        return redirect()->back()->with('error', 'Delete failed: ' . $e->getMessage());
-    }
-}
 
 
     // Fetch patient details by ID (for AJAX)
@@ -490,10 +468,13 @@ public function report(Request $request)
 
     public function addNextPayment(Request $request)
 {
-   
+    $request->validate([
+        'bill_id'             => 'required',
+        'next_payment_amount' => 'required|numeric|min:1',
+        'next_payment_date'   => 'required|date',
+    ]);
 
-    // Fetch bill details
-    $bill = DB::table('medicine_bill')->where('bill_id', $request->bill_id)->first();
+    $bill = DB::table('medicine_bill')->where('bill_id', $request->bill_id)->orderBy('id')->first();
 
     if (!$bill) {
         return response()->json(['message' => 'Bill not found!'], 404);
@@ -503,22 +484,20 @@ public function report(Request $request)
         return response()->json(['message' => 'No pending amount to pay!'], 400);
     }
 
-    // Insert next payment into medicine_payments table
-    DB::table('medicine_bill')->insert([
-        'bill_id' => $request->bill_id,
-        'patient_id' => $bill->patient_id, // store patient_id
-        'initial_payment' => $request->next_payment_amount,
-        'issue_date' => $request->next_payment_date,
-        'payment_mode' => $request->payment_mode,
-        'hospital_account' => $request->hospital_account,
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
+    if ((float) $request->next_payment_amount > (float) $bill->pending_payment) {
+        return response()->json(['message' => 'Amount is more than the pending ₹' . number_format($bill->pending_payment, 2)], 422);
+    }
 
-    // Update pending payment in medicine_bill table
-    $newPending = $bill->pending_payment - $request->next_payment_amount;
-    DB::table('medicine_bill')->where('bill_id', $request->bill_id)
-        ->update(['pending_payment' => $newPending]);
+    // Saves the payment on the medicine bill and updates the patient's bill together
+    DB::transaction(function () use ($request) {
+        PatientLedger::addMedicinePayment(
+            $request->bill_id,
+            (float) $request->next_payment_amount,
+            $request->next_payment_date,
+            $request->payment_mode,
+            $request->hospital_account
+        );
+    });
 
     return response()->json(['message' => 'Next payment added successfully!']);
 }

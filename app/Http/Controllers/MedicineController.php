@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Support\MedicineStock;
 
 class MedicineController extends Controller
 {
@@ -43,20 +44,27 @@ class MedicineController extends Controller
 
         $count = count($request->drug_name);
 
-        for ($i = 0; $i < $count; $i++) {
-            DB::table('medicines')->insert([
-                'vendor_id' => $request->vendor_id,
-                'drug_name' => $request->drug_name[$i],
-                'category_id' => $request->category_id[$i],
-                'manufactured_date' => $request->manufactured_date[$i],
-                'expiry_date' => $request->expiry_date[$i],
-                'price' => $request->price[$i],
-                'selling_price' => $request->price[$i] * 1.25,
-                'stock' => $request->stock[$i],
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
-        }
+        // Purchase -> stock goes up (and is logged in medicine_stock_movements)
+        DB::transaction(function () use ($request, $count) {
+            for ($i = 0; $i < $count; $i++) {
+                $id = DB::table('medicines')->insertGetId([
+                    'vendor_id' => $request->vendor_id,
+                    'drug_name' => $request->drug_name[$i],
+                    'category_id' => $request->category_id[$i],
+                    'manufactured_date' => $request->manufactured_date[$i],
+                    'expiry_date' => $request->expiry_date[$i],
+                    'price' => $request->price[$i],
+                    'selling_price' => $request->price[$i] * 1.25,
+                    'stock' => 0,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+
+                if ((int) $request->stock[$i] > 0) {
+                    MedicineStock::add($id, (int) $request->stock[$i], 'purchase', ['note' => 'New medicine purchase']);
+                }
+            }
+        });
 
         return redirect()->route('medicine.index')->with('success', 'All medicines added successfully.');
     }
@@ -113,8 +121,8 @@ class MedicineController extends Controller
             ->groupBy('medicines.id', 'medicines.drug_name', 'medicines.stock')
             ->first();
 
-        // Calculate current stock
-        $medicine->current_stock = $medicine->stock - $medicine->issued_count;
+        // medicines.stock is the live stock (issues already deducted)
+        $medicine->current_stock = (int) $medicine->stock;
 
         return view('medicine.stock', compact('medicine'));
     }
@@ -125,12 +133,9 @@ class MedicineController extends Controller
             'stock' => 'required|integer|min:1',
         ]);
 
-        $currentStock = DB::table('medicines')->where('id', $id)->value('stock');
-
-        DB::table('medicines')->where('id', $id)->update([
-            'stock' => $currentStock + $request->stock,
-            'updated_at' => now(),
-        ]);
+        DB::transaction(function () use ($request, $id) {
+            MedicineStock::add((int) $id, (int) $request->stock, 'purchase', ['note' => 'Stock re-entry']);
+        });
 
         return redirect()->route('medicine.index')->with('success', 'Stock updated successfully.');
     }

@@ -70,6 +70,7 @@ $role = Auth::user()->role ?? '';
                     </a>
                     <ul>
                         <li><a href="{{ url('patient/billing') }}"><i class="fa-solid fa-plus"></i> Create Bill</a></li>
+                        <li><a href="{{ url('patient-account') }}"><i class="fa-solid fa-vial"></i> Nurse Charges &amp; Payments</a></li>
                         <li><a href="{{ url('patient/billing/reports') }}"><i class="fa-solid fa-clipboard-list"></i> View Bills</a></li>
                     </ul>
                 </li>
@@ -114,6 +115,12 @@ $role = Auth::user()->role ?? '';
         <span>Nurse Notes</span>
     </a>
 </li>
+                <li>
+                    <a href="{{ url('psychologist-notes') }}">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>Psychologist Notes</span>
+                    </a>
+                </li>
 
                 <!-- ================= DOCUMENT REPORTS ================= -->
                 <li class="submenu">
@@ -242,6 +249,7 @@ $role = Auth::user()->role ?? '';
                     </a>
                     <ul>
                         <li><a href="{{ url('patient/billing') }}"><i class="fa-solid fa-plus"></i> Create Bill</a></li>
+                        <li><a href="{{ url('patient-account') }}"><i class="fa-solid fa-vial"></i> Nurse Charges &amp; Payments</a></li>
                         <!--<li><a href="{{ url('patient/billing/reports') }}"><i class="fa-solid fa-clipboard-list"></i> View Bills</a></li>-->
                     </ul>
                 </li>
@@ -286,6 +294,12 @@ $role = Auth::user()->role ?? '';
         <span>Nurse Notes</span>
     </a>
 </li>
+                <li>
+                    <a href="{{ url('psychologist-notes') }}">
+                        <i class="fa-solid fa-brain"></i>
+                        <span>Psychologist Notes</span>
+                    </a>
+                </li>
 
                 <!-- ================= DOCUMENT REPORTS ================= -->
                 <li class="submenu">

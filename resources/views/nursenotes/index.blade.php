@@ -38,6 +38,7 @@
                                         <th>BP</th>
                                         <th>Temp</th>
                                         <th>SpO₂</th>
+                                        <th>Progress</th>
                                         <th>Notes</th>
                                         <th>Document</th>
                                         <th>Actions</th>
@@ -52,6 +53,12 @@
                                         <td>{{ $note->bp }}</td>
                                         <td>{{ $note->temp }}</td>
                                         <td>{{ $note->spo2 }}</td>
+                                        <td>
+                                            @if(!empty($note->progress_status))
+                                                <span class="badge {{ $note->progress_status === 'Improved' ? 'bg-success' : ($note->progress_status === 'Deteriorated' ? 'bg-danger' : 'bg-secondary') }}">{{ $note->progress_status }}</span>
+                                            @endif
+                                            @if(!empty($note->general_condition))<small class="d-block text-muted">{{ $note->general_condition }}</small>@endif
+                                        </td>
                                         <td>{{ \Illuminate\Support\Str::limit($note->notes, 30) }}</td>
 
                                         <!-- Document View -->

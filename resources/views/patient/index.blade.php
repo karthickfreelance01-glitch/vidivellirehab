@@ -50,9 +50,9 @@
                                         <td>{{ $loop->iteration }}</td>
                                         <td>{{ $p->ip_number }}</td>
                                         <td>{{ $p->name }}</td>
-                                        <td>{{ $p->age }}</td>
+                                        <td>{{ !empty($p->date_of_birth) ? \Carbon\Carbon::parse($p->date_of_birth)->age : $p->age }}</td>
                                         <td>{{ $p->gender }}</td>
-                                        <td>{{ $p->contact_number }}</td>
+                                        <td>{{ $p->contact_number }}@if(!empty($p->contact_number_2))<br><small class="text-muted">{{ $p->contact_number_2 }}</small>@endif</td>
                                         
                                          <td>{{ $p->staff_name }}</td>
                                         <td>{{ $p->date_of_admission }}</td>
@@ -71,6 +71,7 @@
                                         <td class="d-flex">
                                             <a href="{{ url('patients/'.$p->id) }}" class="btn btn-sm btn-success"><i class="fas fa-eye"></i></a>
                                             <a href="{{ url('patients/'.$p->id.'/edit') }}" class="btn btn-sm btn-info"><i class="fas fa-pen"></i></a>
+                                            <a href="{{ url('patient-account?patient_id='.$p->id) }}" class="btn btn-sm btn-warning" title="Charges & Payments"><i class="fas fa-file-invoice-dollar"></i></a>
                                             <button class="btn btn-sm btn-danger deleteBtn" data-id="{{ $p->id }}"><i class="fas fa-trash"></i></button>
                                         </td>
                                     </tr>

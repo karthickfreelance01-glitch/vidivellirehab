@@ -20,8 +20,7 @@
                                 <tr class="text-center">
                                     <th class="text-center">#</th>
                                     <th class="text-center">Drug Name</th>
-                                    <th class="text-center"> Stock</th>
-                                    <th class="text-center">Issued</th>
+                                    <th class="text-center">Total Issued</th>
                                     <th class="text-center">Current Stock</th>
                                 </tr>
                             </thead>
@@ -30,9 +29,11 @@
                                 <tr class="text-center align-middle">
                                     <td>{{ $loop->iteration }}</td>
                                     <td>{{ $medicine->drug_name }}</td>
-                                    <td>{{ $medicine->stock }}</td>
-                                    <td>{{ $medicine->issued_count }}</td>
-                                    <td>{{ $medicine->stock - $medicine->issued_count }}</td>
+                                    <td>{{ (int) $medicine->issued_count }}</td>
+                                    <td>
+                                        @php $cs = (int) $medicine->stock; @endphp
+                                        <span class="badge {{ $cs > 10 ? 'bg-success' : ($cs >= 5 ? 'bg-warning text-dark' : 'bg-danger') }}">{{ $cs }}</span>
+                                    </td>
                                 </tr>
                                 @endforeach
                             </tbody>

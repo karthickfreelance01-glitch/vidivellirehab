@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
+use App\Support\PatientLedger;
 
 class BillingController extends Controller
 {
@@ -16,15 +17,9 @@ class BillingController extends Controller
             ->orderBy('name')
             ->get();
 
-        $categories = [
-            'pickup' => 'Patient Pick Charges',
-            'medicines' => 'Medicines',
-            'blood_test' => 'Blood Test',
-            'outside_hospital' => 'Outside Hospital',
-            'scan' => 'Scan',
-            'other_expenses' => 'Other Expenses',
-            'injections_fluids' => 'Injections / Fluids',
-        ];
+        $categories = PatientLedger::ALL_CATEGORIES;
+        // Medicines issued from stock are added to the bill automatically (Medicine Issue).
+        $categories['medicines'] = 'Medicines (outside purchase only)';
 
         $latestBill = DB::table('patient_billings')->latest('id')->first();
         $nextBillId = $latestBill ? $latestBill->id + 1 : 1;
@@ -278,6 +273,11 @@ public function updateBillingItem(Request $r, $id)
         return response()->json(["message" => "Not found"], 404);
     }
 
+    if (($item->source ?? null) === 'medicine') {
+        return response()->json(['message' => 'This medicine charge comes from Medicine Issue (' . $item->source_ref . '). Edit or delete it from Medicine > View Medicine Issue.'], 422);
+    }
+
+
     // Decode JSON
     $details = json_decode($item->payment_details, true);
     if (!is_array($details)) $details = [];
@@ -321,6 +321,9 @@ public function updateBillingItem(Request $r, $id)
     {
         $item = DB::table('patient_billings')->where('id', $id)->first();
         if (!$item) return response()->json(['message' => 'Item not found'], 404);
+        if (($item->source ?? null) === 'medicine') {
+            return response()->json(['message' => 'This medicine charge comes from Medicine Issue (' . $item->source_ref . '). Delete it from Medicine > View Medicine Issue.'], 422);
+        }
 
         DB::table('patient_billings')->where('id', $id)->delete();
         return response()->json(['message' => 'Billing item deleted successfully.']);
@@ -332,6 +335,9 @@ public function updateBillingItem(Request $r, $id)
     $billing = DB::table('patient_billings')->where('id', $id)->first();
     if (!$billing) {
         return response()->json(['message' => 'Billing record not found'], 404);
+    }
+    if (($billing->source ?? null) === 'medicine') {
+        return response()->json(['message' => 'Medicine payments are managed from Medicine > View Medicine Issue.'], 422);
     }
 
     // Required key - JSON item ID
@@ -450,6 +456,17 @@ public function updateBillingItem(Request $r, $id)
 
     if (!$billing) {
         return response()->json(['message' => 'Billing category not found'], 404);
+    }
+
+    // Medicine charges: the payment is stored on the medicine bill and mirrored here
+    if (($billing->source ?? null) === 'medicine') {
+        if ((float) $request->received_amount > (float) $billing->pending_amount) {
+            return response()->json(['message' => 'Amount is more than the pending amount.'], 422);
+        }
+        DB::transaction(function () use ($billing, $request) {
+            PatientLedger::addMedicinePayment($billing->source_ref, (float) $request->received_amount, $request->payment_date, $request->payment_mode);
+        });
+        return response()->json(['success' => true, 'message' => 'Payment added successfully.']);
     }
 
     // Update received & pending

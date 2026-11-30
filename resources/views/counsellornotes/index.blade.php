@@ -89,6 +89,7 @@
                                         <th>Problem</th>
                                         <th>Counselling</th>
                                         <th>Remarks</th>
+                                        <th>Progress</th>
                                         <th>Actions</th>
                                     </tr>
                                 </thead>
@@ -102,6 +103,13 @@
                                         <td>{{ Str::limit($note->assess_problem, 30) }}</td>
                                         <td>{{ Str::limit($note->counselling_given, 30) }}</td>
                                         <td>{{ Str::limit($note->remarks, 30) }}</td>
+                                        <td>
+                                            @if(!empty($note->session_no))<small class="d-block">Session {{ $note->session_no }}{{ !empty($note->session_type) ? ' · '.$note->session_type : '' }}</small>@endif
+                                            @if(!empty($note->progress_status))
+                                                <span class="badge {{ $note->progress_status === 'Improved' ? 'bg-success' : ($note->progress_status === 'Deteriorated' ? 'bg-danger' : 'bg-secondary') }}">{{ $note->progress_status }}</span>
+                                            @endif
+                                            @if(!empty($note->next_session_date))<small class="d-block text-muted">Next: {{ \Carbon\Carbon::parse($note->next_session_date)->format('d-m-Y') }}</small>@endif
+                                        </td>
                                         <td class="d-flex justify-content-center gap-1">
                                             <button class="btn btn-info btn-sm view-note-btn" data-note='@json($note)'>
                                                 <i class="fa fa-eye"></i>

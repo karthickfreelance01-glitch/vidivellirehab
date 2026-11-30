@@ -59,6 +59,8 @@
 
                         <hr class="my-3">
 
+                        @include('counsellornotes._progress', ['note' => $note])
+
                         <!-- Counselling Fields -->
                         <div class="section-title mb-3">🧠 Counselling Details</div>
                         <div class="mb-3">

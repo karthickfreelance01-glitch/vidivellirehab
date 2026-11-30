@@ -75,6 +75,13 @@ class CounsellornotesController extends Controller
             'assess_problem' => $request->assess_problem,
             'counselling_given' => $request->counselling_given,
             'remarks' => $request->remarks,
+            'session_no' => $request->session_no ?: null,
+            'session_type' => $request->session_type,
+            'motivation_level' => $request->motivation_level,
+            'craving_level' => $request->craving_level !== null && $request->craving_level !== '' ? (int) $request->craving_level : null,
+            'progress_status' => $request->progress_status,
+            'plan' => $request->plan,
+            'next_session_date' => $request->next_session_date ?: null,
             
             'created_at' => now(),
             'updated_at' => now(),
@@ -133,6 +140,13 @@ class CounsellornotesController extends Controller
             'assess_problem' => $request->assess_problem,
             'counselling_given' => $request->counselling_given,
             'remarks' => $request->remarks,
+            'session_no' => $request->session_no ?: null,
+            'session_type' => $request->session_type,
+            'motivation_level' => $request->motivation_level,
+            'craving_level' => $request->craving_level !== null && $request->craving_level !== '' ? (int) $request->craving_level : null,
+            'progress_status' => $request->progress_status,
+            'plan' => $request->plan,
+            'next_session_date' => $request->next_session_date ?: null,
             'updated_at' => now(),
         ]);
 

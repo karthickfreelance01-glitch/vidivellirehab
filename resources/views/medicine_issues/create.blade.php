@@ -16,6 +16,8 @@
                         <hr class="mt-2 mb-4" style="border-top: 3px solid #007bff; width: 200px; margin:auto;">
                     </div>
 
+                    @include('include.flash')
+
                     <form id="medicineForm" method="POST" action="{{ url('medicine-issues') }}">
                         @csrf
 
@@ -85,7 +87,7 @@
                 <option value="">-- Select Drug --</option>
                 @foreach($drugs as $drug)
                     <option value="{{ $drug->id }}" 
-                            data-price="{{ $drug->selling_price ?? 0 }}" 
+                            data-price="{{ $drug->selling_price ?? 0 }}" data-stock="{{ $drug->current_stock }}" 
                             @if($drug->current_stock == 0) disabled style="color:red;" @endif>
                         {{ $drug->drug_name }} (Stock: {{ $drug->current_stock }})
                     </option>
@@ -248,7 +250,7 @@ $('#addRow').click(function(){
             <select name="drugs[${rowIndex}][id]" class="form-select drug_select select2" data-index="${rowIndex}" required>
                 <option value="">-- Select Drug --</option>
                 @foreach($drugs as $drug)
-                    <option value="{{ $drug->id }}" data-price="{{ $drug->selling_price ?? 0 }}" @if($drug->current_stock == 0) disabled style="color:red;" @endif>
+                    <option value="{{ $drug->id }}" data-price="{{ $drug->selling_price ?? 0 }}" data-stock="{{ $drug->current_stock }}" @if($drug->current_stock == 0) disabled style="color:red;" @endif>
                         {{ $drug->drug_name }} (Stock: {{ $drug->current_stock }})
                     </option>
                 @endforeach
@@ -283,5 +285,15 @@ $('#addRow').click(function(){
         btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-2"></i>Processing...');
     });
 });
+</script>
+<script>
+/* Live stock: limit the quantity to what is on the shelf */
+function vrSetStockMax(sel) {
+    var stock = parseInt($(sel).find(':selected').data('stock')) || 0;
+    var idx = $(sel).data('index');
+    $('.drug_count[data-index="' + idx + '"]').attr('max', stock).attr('title', 'Available: ' + stock);
+}
+$(document).on('change', '.drug_select', function () { vrSetStockMax(this); });
+$(function () { $('.drug_select').each(function () { vrSetStockMax(this); }); });
 </script>
 @endsection

@@ -16,6 +16,8 @@
                         <hr class="mt-2 mb-4" style="border-top: 3px solid #007bff; width: 200px; margin:auto;">
                     </div>
 
+                    @include('include.flash')
+
                     <form method="POST" action="{{ url('medicine-issues/update/'.$bill->bill_id) }}">
                         @csrf
 
@@ -84,7 +86,7 @@
                                                 <select name="drugs[{{ $index }}][id]" class="form-select drug_select" data-index="{{ $index }}" required>
                                                     <option value="">-- Select Drug --</option>
                                                     @foreach($drugs as $drug)
-                                                        <option value="{{ $drug->id }}" data-price="{{ $drug->selling_price ?? 0 }}"
+                                                        <option value="{{ $drug->id }}" data-price="{{ $drug->selling_price ?? 0 }}" data-stock="{{ $drug->current_stock }}"
                                                             {{ $drug->id == $issued->drug_id ? 'selected' : '' }}
                                                             @if($drug->current_stock == 0) disabled style="color:red;" @endif>
                                                             {{ $drug->drug_name }} (Stock: {{ $drug->current_stock }})
@@ -222,7 +224,7 @@ $(function(){
                 <select name="drugs[${rowIndex}][id]" class="form-select drug_select" data-index="${rowIndex}" required>
                     <option value="">-- Select Drug --</option>
                     @foreach($drugs as $drug)
-                        <option value="{{ $drug->id }}" data-price="{{ $drug->selling_price ?? 0 }}"
+                        <option value="{{ $drug->id }}" data-price="{{ $drug->selling_price ?? 0 }}" data-stock="{{ $drug->current_stock }}"
                             @if($drug->current_stock == 0) disabled style="color:red;" @endif>
                             {{ $drug->drug_name }} (Stock: {{ $drug->current_stock }})
                         </option>
@@ -251,5 +253,15 @@ $(function(){
     $('#initial_payment').on('input', updateTotals);
 
 });
+</script>
+<script>
+/* Live stock: limit the quantity to what is on the shelf */
+function vrSetStockMax(sel) {
+    var stock = parseInt($(sel).find(':selected').data('stock')) || 0;
+    var idx = $(sel).data('index');
+    $('.drug_count[data-index="' + idx + '"]').attr('max', stock).attr('title', 'Available: ' + stock);
+}
+$(document).on('change', '.drug_select', function () { vrSetStockMax(this); });
+$(function () { $('.drug_select').each(function () { vrSetStockMax(this); }); });
 </script>
 @endsection

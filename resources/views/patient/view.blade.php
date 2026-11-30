@@ -27,7 +27,10 @@
                         <h3 class="mb-1">{{ $patient->name }}</h3>
                         <small class="d-block">Registration No: <strong>{{ $patient->ip_number }}</strong></small>
                         <div class="mt-2">
-                            <span class="badge bg-light text-dark">Age: {{ $patient->age }}</span>
+                            <span class="badge bg-light text-dark">Age: {{ !empty($patient->date_of_birth) ? \Carbon\Carbon::parse($patient->date_of_birth)->age : $patient->age }}</span>
+                            @if(!empty($patient->date_of_birth))
+                                <span class="badge bg-light text-dark">DOB: {{ \Carbon\Carbon::parse($patient->date_of_birth)->format('d-m-Y') }}</span>
+                            @endif
                             <span class="badge bg-light text-dark">{{ ucfirst($patient->gender) }}</span>
                         </div>
                     </div>
@@ -48,8 +51,10 @@
 
                     <div class="row mb-3">
                         <div class="col-md-6">
-                            <h6 class="text-muted">Contact Number</h6>
-                            <p>{{ $patient->contact_number }}</p>
+                            <h6 class="text-muted">Contact Numbers</h6>
+                            <p>{{ $patient->contact_number }}@if(!empty($patient->contact_number_2)) / {{ $patient->contact_number_2 }}@endif</p>
+                            <h6 class="text-muted">Aadhaar Number</h6>
+                            <p>{{ !empty($patient->aadhar_number) ? trim(chunk_split(preg_replace('/\D/', '', $patient->aadhar_number), 4, ' ')) : '-' }}</p>
                         </div>
                         <div class="col-md-6">
                             <h6 class="text-muted">Present Address</h6>
@@ -60,6 +65,7 @@
                     <div class="row mt-4">
                         <div class="col text-center">
                             <a href="{{ url('patients/'.$patient->id.'/edit') }}" class="btn btn-primary me-2">Edit Profile</a>
+                            <a href="{{ url('patient-account?patient_id='.$patient->id) }}" class="btn btn-success me-2">Charges &amp; Payments</a>
 
                             <button type="button" class="btn btn-danger" id="deleteBtn">Delete Profile</button>
                         </div>

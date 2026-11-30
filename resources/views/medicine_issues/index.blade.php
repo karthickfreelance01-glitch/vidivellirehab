@@ -16,6 +16,8 @@
                     </a>
                 </div>
 
+                @include('include.flash')
+
                 <div class="alert bg-white shadow-sm border-start border-danger border-4 d-flex justify-content-between align-items-center rounded-3 mb-4">
                     <h5 class="mb-0 fw-bold text-dark">Overall Pending Amount</h5>
                     <h4 class="mb-0 fw-bold text-danger">₹ <span id="overallPending">0.00</span></h4>
