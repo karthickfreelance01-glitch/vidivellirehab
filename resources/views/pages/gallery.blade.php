@@ -9,27 +9,11 @@
 	
 	
 	
-<!-- Search Engine Optimization by Rank Math - https://rankmath.com/ -->
-<title>Gallery - Vidivelli Rehabilitation Centre</title>
-<meta name="description" content="Our Facilities"/>
-<meta name="robots" content="index, follow, max-snippet:-1, max-video-preview:-1, max-image-preview:large"/>
-<link rel="canonical" href="/gallery" />
-<meta property="og:locale" content="en_US" />
-<meta property="og:type" content="article" />
-<meta property="og:title" content="Gallery - Vidivelli Rehabilitation Centre" />
-<meta property="og:description" content="Our Facilities" />
-<meta property="og:url" content="/gallery" />
-<meta property="og:site_name" content="Vidivelli Rehabilitation Centre" />
-<meta property="og:updated_time" content="2026-02-06T08:24:28+00:00" />
-<meta property="article:published_time" content="2025-11-15T10:41:47+00:00" />
-<meta property="article:modified_time" content="2026-02-06T08:24:28+00:00" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Gallery - Vidivelli Rehabilitation Centre" />
-<meta name="twitter:description" content="Our Facilities" />
-<meta name="twitter:label1" content="Time to read" />
-<meta name="twitter:data1" content="Less than a minute" />
-<script type="application/ld+json" class="rank-math-schema">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{ config('site.url') }}/#organization","name":"Vidivelli Rehabilitation Centre","url":"/","logo":{"@type":"ImageObject","@id":"{{ config('site.url') }}/#logo","url":"{{ $A }}assets/uploads/vidivelli/favicon-256.png","contentUrl":"{{ $A }}assets/uploads/vidivelli/favicon-256.png","caption":"Vidivelli Rehabilitation Centre","inLanguage":"en-US","width":"512","height":"512"}},{"@type":"WebSite","@id":"{{ config('site.url') }}/#website","url":"/","name":"Vidivelli Rehabilitation Centre","publisher":{"@id":"{{ config('site.url') }}/#organization"},"inLanguage":"en-US"},{"@type":"ImageObject","@id":"{{ $A }}assets/uploads/vidivelli/vidivelli-logo-570.png","url":"{{ $A }}assets/uploads/vidivelli/vidivelli-logo-570.png","width":"570","height":"168","inLanguage":"en-US"},{"@type":"WebPage","@id":"{{ config('site.url') }}/gallery/#webpage","url":"/gallery","name":"Gallery - Vidivelli Rehabilitation Centre","datePublished":"2025-11-15T10:41:47+00:00","dateModified":"2026-02-06T08:24:28+00:00","isPartOf":{"@id":"{{ config('site.url') }}/#website"},"primaryImageOfPage":{"@id":"{{ $A }}assets/uploads/vidivelli/vidivelli-logo-570.png"},"inLanguage":"en-US"},{"@type":"Person","@id":"{{ config('site.url') }}/author/admin/","name":"admin","url":"{{ config('site.url') }}/author/admin/","image":{"@type":"ImageObject","@id":"https://secure.gravatar.com/avatar/4fb1637c8ffbfa380f4820d8b6a2eb8f4431a443b39d1583a7476525cd7204c3?s=96&amp;d=mm&amp;r=g","url":"https://secure.gravatar.com/avatar/4fb1637c8ffbfa380f4820d8b6a2eb8f4431a443b39d1583a7476525cd7204c3?s=96&amp;d=mm&amp;r=g","caption":"admin","inLanguage":"en-US"},"sameAs":["{{ config('site.url') }}"],"worksFor":{"@id":"{{ config('site.url') }}/#organization"}},{"@type":"Article","headline":"Gallery - Vidivelli Rehabilitation Centre","datePublished":"2025-11-15T10:41:47+00:00","dateModified":"2026-02-06T08:24:28+00:00","author":{"@id":"{{ config('site.url') }}/author/admin/","name":"admin"},"publisher":{"@id":"{{ config('site.url') }}/#organization"},"description":"Our Facilities","name":"Gallery - Vidivelli Rehabilitation Centre","@id":"{{ config('site.url') }}/gallery/#richSnippet","isPartOf":{"@id":"{{ config('site.url') }}/gallery/#webpage"},"image":{"@id":"{{ $A }}assets/uploads/vidivelli/vidivelli-logo-570.png"},"inLanguage":"en-US","mainEntityOfPage":{"@id":"{{ config('site.url') }}/gallery/#webpage"}}]}</script>
-<!-- /Rank Math WordPress SEO plugin -->
+@include('partials.seo', ['seoKey' => 'gallery', 'seoDefaults' => [
+    'title' => 'Gallery - Vidivelli Rehabilitation Centre',
+    'description' => 'See our campus, therapy spaces, dormitories and facilities at Vidivelli Rehabilitation Centre, Vellamadai, Coimbatore.',
+    'path' => '/gallery',
+]])
 
 
 
@@ -124,116 +108,46 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 @endsection
 
 @section('content')
-<div id="main-content" class="site-main clearfix" style="">
-<div id="content-wrap" class="tombuild-container">
-    <div id="site-content" class="site-content clearfix">
-    	<div id="inner-content" class="inner-content-wrap">
-					<article class="page-content post-6010 page type-page status-publish hentry">
-						<div data-elementor-type="wp-page" data-elementor-id="6010" class="elementor elementor-6010" data-elementor-post-type="page">
-						<section class="elementor-section elementor-top-section elementor-element elementor-element-a6b6b20 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="a6b6b20" data-element_type="section">
-						<div class="elementor-container elementor-column-gap-default">
-					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-28761d7" data-id="28761d7" data-element_type="column">
-			<div class="elementor-widget-wrap">
-							</div>
-		</div>
-					</div>
-		</section>
-				<section class="elementor-section elementor-top-section elementor-element elementor-element-52438a1 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="52438a1" data-element_type="section">
-						<div class="elementor-container elementor-column-gap-default">
-					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-bbc11a4" data-id="bbc11a4" data-element_type="column">
-			<div class="elementor-widget-wrap elementor-element-populated">
-						<section class="elementor-section elementor-inner-section elementor-element elementor-element-1ba7235 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="1ba7235" data-element_type="section">
-						<div class="elementor-container elementor-column-gap-default">
-					<div class="elementor-column elementor-col-100 elementor-inner-column elementor-element elementor-element-c2eefeb" data-id="c2eefeb" data-element_type="column">
-			<div class="elementor-widget-wrap elementor-element-populated">
-						<div class="elementor-element elementor-element-faf90c5 align-center heading-default elementor-widget elementor-widget-mae-headings" data-id="faf90c5" data-element_type="widget" data-widget_type="mae-headings.default">
-				<div class="elementor-widget-container">
-							<div class="master-heading sep-none">
-							        
-	        
-	        	        <h2 class="main-heading">Our Facilities</h2>
-	        
-	        
-	        	    </div>
-	    				</div>
-				</div>
-					</div>
-		</div>
-					</div>
-		</section>
-					</div>
-		</div>
-					</div>
-		</section>
-				<section class="elementor-section elementor-top-section elementor-element elementor-element-fc56f40 elementor-section-boxed elementor-section-height-default elementor-section-height-default" data-id="fc56f40" data-element_type="section">
-						<div class="elementor-container elementor-column-gap-default">
-					<div class="elementor-column elementor-col-100 elementor-top-column elementor-element elementor-element-f98d953" data-id="f98d953" data-element_type="column">
-			<div class="elementor-widget-wrap elementor-element-populated">
-						<div class="elementor-element elementor-element-11d5dec elementor-widget elementor-widget-gallery" data-id="11d5dec" data-element_type="widget" data-settings="{&quot;gallery_layout&quot;:&quot;masonry&quot;,&quot;columns&quot;:3,&quot;lazyload&quot;:&quot;yes&quot;,&quot;columns_tablet&quot;:2,&quot;columns_mobile&quot;:1,&quot;gap&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:10,&quot;sizes&quot;:[]},&quot;gap_tablet&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:10,&quot;sizes&quot;:[]},&quot;gap_mobile&quot;:{&quot;unit&quot;:&quot;px&quot;,&quot;size&quot;:10,&quot;sizes&quot;:[]},&quot;link_to&quot;:&quot;file&quot;,&quot;overlay_background&quot;:&quot;yes&quot;,&quot;content_hover_animation&quot;:&quot;fade-in&quot;}" data-widget_type="gallery.default">
-							<div class="elementor-gallery__container">
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/yoga-session.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/yoga-session.jpg" data-width="1200" data-height="1600" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/awareness-class.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/awareness-class.jpg" data-width="1200" data-height="1600" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/counselling-desk.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/counselling-desk.jpg" data-width="1200" data-height="1600" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/office-reception.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/office-reception.jpg" data-width="1200" data-height="1600" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/lounge.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/lounge.jpg" data-width="1600" data-height="1200" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/counselling-room.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/counselling-room.jpg" data-width="1600" data-height="1200" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/dormitory-hall.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/dormitory-hall.jpg" data-width="1600" data-height="1200" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/dormitory.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/dormitory.jpg" data-width="1200" data-height="1600" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/main-gate.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/main-gate.jpg" data-width="1600" data-height="1200" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/entrance-pergola.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/entrance-pergola.jpg" data-width="1600" data-height="1200" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/campus-courtyard.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/campus-courtyard.jpg" data-width="1600" data-height="1200" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-							<a class="e-gallery-item elementor-gallery-item elementor-animated-content" href="{{ $A }}assets/uploads/vidivelli/campus-front.jpg">
-					<div class="e-gallery-image elementor-gallery-item__image" data-thumbnail="{{ $A }}assets/uploads/vidivelli/campus-front.jpg" data-width="1600" data-height="1200" aria-label="" role="img" ></div>
-											<div class="elementor-gallery-item__overlay"></div>
-														</a>
-					</div>
-					</div>
-					</div>
-		</div>
-					</div>
-		</section>
-				</div>
-					</article>
+<div id="main-content" class="site-main clearfix vv-main">
+    @include('partials.page-hero', [
+        'heroTitle' => 'Our Facilities',
+        'heroText'  => 'A calm, green campus at Vellamadai designed for healing — take a look inside.',
+        'heroImage' => 'assets/uploads/vidivelli/campus-courtyard.jpg',
+        'crumbs'    => [['Home', '/'], ['Gallery', '/gallery']],
+    ])
 
-							</div>
-    </div><!-- /#site-content -->
+    <section class="vv-section">
+        <div class="vv-container">
+            @if($categories->count() > 1)
+            <div class="vv-filters" role="tablist" data-vv-reveal>
+                <button type="button" class="vv-filter is-active" data-filter="*">All <span>{{ $items->count() }}</span></button>
+                @foreach($categories as $cat)
+                    <button type="button" class="vv-filter" data-filter="{{ \Illuminate\Support\Str::slug($cat) }}">{{ $cat }} <span>{{ $items->where('category', $cat)->count() }}</span></button>
+                @endforeach
+            </div>
+            @endif
 
-    </div><!-- /#content-wrap -->
+            <div class="vv-gallery" id="vvGallery">
+                @foreach($items as $item)
+                    <a href="{{ $item->imageUrl() }}" class="vv-gallery__item" data-cat="{{ \Illuminate\Support\Str::slug($item->category) }}"
+                       data-caption="{{ $item->title }}" data-vv-reveal style="--d:{{ ($loop->index % 6) * 70 }}ms">
+                        <img src="{{ $item->imageUrl() }}" alt="{{ $item->alt_text ?: $item->title.' - Vidivelli Rehabilitation Centre' }}" loading="lazy">
+                        <span class="vv-gallery__cap"><i class="fa-solid fa-expand"></i> {{ $item->title }}</span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
 
-		</div>
+    @include('partials.cta-band')
+</div>
+
+<div class="vv-lightbox" id="vvLightbox" aria-hidden="true">
+    <button type="button" class="vv-lightbox__close" aria-label="Close">&times;</button>
+    <button type="button" class="vv-lightbox__nav vv-lightbox__prev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+    <figure><img src="" alt=""><figcaption></figcaption></figure>
+    <button type="button" class="vv-lightbox__nav vv-lightbox__next" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+</div>
 @endsection
 
 @section('scripts')

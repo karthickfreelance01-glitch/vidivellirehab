@@ -19,3 +19,8 @@ yarn-error.log
 /.vscode
 
 /public/assets
+
+/public/uploads
+/public/doctor-notes
+/public/nurse-notes
+/public/escape

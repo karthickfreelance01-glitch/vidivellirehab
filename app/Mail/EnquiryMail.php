@@ -16,8 +16,16 @@ class EnquiryMail extends Mailable
 
     public function build()
     {
-        return $this->subject('New enquiry from '.$this->data['name'].' — '.$this->data['service'])
-            ->replyTo($this->data['email'], $this->data['name'])
-            ->view('emails.enquiry');
+        $subject = 'New enquiry from '.$this->data['name'];
+        if (! empty($this->data['service'])) {
+            $subject .= ' — '.$this->data['service'];
+        }
+
+        $mail = $this->subject($subject)->view('emails.enquiry');
+        if (! empty($this->data['email'])) {
+            $mail->replyTo($this->data['email'], $this->data['name']);
+        }
+
+        return $mail;
     }
 }

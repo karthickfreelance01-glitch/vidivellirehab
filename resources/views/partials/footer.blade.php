@@ -27,7 +27,7 @@
 				<div class="elementor-element elementor-element-8cf7d18 line-hover elementor-widget elementor-widget-mae-link" data-id="8cf7d18" data-element_type="widget" data-widget_type="mae-link.default">
 				<div class="elementor-widget-container">
 					
-        <a class="master-link  icon-none" >
+        <a class="master-link  icon-none" href="/de-addiction" >
                         <span>De-Addiction</span>
                     </a>
 
@@ -36,7 +36,7 @@
 				<div class="elementor-element elementor-element-a25dc59 line-hover elementor-widget elementor-widget-mae-link" data-id="a25dc59" data-element_type="widget" data-widget_type="mae-link.default">
 				<div class="elementor-widget-container">
 					
-        <a class="master-link  icon-none" >
+        <a class="master-link  icon-none" href="/rehabilitation" >
                         <span>Rehabilitation</span>
                     </a>
 
@@ -45,7 +45,7 @@
 				<div class="elementor-element elementor-element-020d4b4 line-hover elementor-widget elementor-widget-mae-link" data-id="020d4b4" data-element_type="widget" data-widget_type="mae-link.default">
 				<div class="elementor-widget-container">
 					
-        <a class="master-link  icon-none" href="#">
+        <a class="master-link  icon-none" href="/de-addiction">
                         <span>Alcohol detoxification </span>
                     </a>
 
@@ -54,7 +54,7 @@
 				<div class="elementor-element elementor-element-a92f781 line-hover elementor-widget elementor-widget-mae-link" data-id="a92f781" data-element_type="widget" data-widget_type="mae-link.default">
 				<div class="elementor-widget-container">
 					
-        <a class="master-link  icon-none" href="#">
+        <a class="master-link  icon-none" href="/individual-counselling">
                         <span>Individual Counselling</span>
                     </a>
 
@@ -69,7 +69,7 @@
 				<div class="elementor-element elementor-element-60d08e4 line-hover elementor-widget elementor-widget-mae-link" data-id="60d08e4" data-element_type="widget" data-widget_type="mae-link.default">
 				<div class="elementor-widget-container">
 					
-        <a class="master-link  icon-none" >
+        <a class="master-link  icon-none" href="/" >
                         <span>Home</span>
                     </a>
 
@@ -78,7 +78,7 @@
 				<div class="elementor-element elementor-element-1612613 line-hover elementor-widget elementor-widget-mae-link" data-id="1612613" data-element_type="widget" data-widget_type="mae-link.default">
 				<div class="elementor-widget-container">
 					
-        <a class="master-link  icon-none" >
+        <a class="master-link  icon-none" href="/about" >
                         <span>About Us</span>
                     </a>
 
@@ -87,7 +87,7 @@
 				<div class="elementor-element elementor-element-fc20679 line-hover elementor-widget elementor-widget-mae-link" data-id="fc20679" data-element_type="widget" data-widget_type="mae-link.default">
 				<div class="elementor-widget-container">
 					
-        <a class="master-link  icon-none" href="http://Facilities">
+        <a class="master-link  icon-none" href="/de-addiction">
                         <span>De-Addiction</span>
                     </a>
 
@@ -96,7 +96,7 @@
 				<div class="elementor-element elementor-element-5f2df87 line-hover elementor-widget elementor-widget-mae-link" data-id="5f2df87" data-element_type="widget" data-widget_type="mae-link.default">
 				<div class="elementor-widget-container">
 					
-        <a class="master-link  icon-none" >
+        <a class="master-link  icon-none" href="/contact" >
                         <span>Enquire Now</span>
                     </a>
 

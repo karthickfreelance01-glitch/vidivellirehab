@@ -2,6 +2,13 @@
 <html lang="en-US" prefix="og: https://ogp.me/ns#" class="no-js">
 <head>
 @yield('head')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" media="print" onload="this.media='all'">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ $A }}css/vidivelli-modern.css?v=5">
+<link rel="stylesheet" href="{{ $A }}css/vidivelli-header.css?v=4">
+<script>document.documentElement.classList.add('vv-js');setTimeout(function(){if(!window.vvReady){document.documentElement.classList.remove('vv-js');}},3500);</script>
 </head>
 <body class="@yield('bodyclass')">
 
@@ -46,5 +53,7 @@
 
 
 @yield('scripts')
+@include('partials.side-enquiry')
+<script src="{{ $A }}js/vidivelli-modern.js?v=3" defer></script>
 </body>
 </html>

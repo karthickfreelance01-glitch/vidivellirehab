@@ -9,27 +9,11 @@
 	
 	
 	
-<!-- Search Engine Optimization by Rank Math - https://rankmath.com/ -->
-<title>Rehabilitation - Vidivelli Rehabilitation Centre</title>
-<meta name="description" content="Rehabilitation is more than recovery—it is the process of rebuilding strength, confidence, and purpose after overcoming addiction or personal challenges. Our"/>
-<meta name="robots" content="index, follow, max-snippet:-1, max-video-preview:-1, max-image-preview:large"/>
-<link rel="canonical" href="/rehabilitation" />
-<meta property="og:locale" content="en_US" />
-<meta property="og:type" content="article" />
-<meta property="og:title" content="Rehabilitation - Vidivelli Rehabilitation Centre" />
-<meta property="og:description" content="Rehabilitation is more than recovery—it is the process of rebuilding strength, confidence, and purpose after overcoming addiction or personal challenges. Our" />
-<meta property="og:url" content="/rehabilitation" />
-<meta property="og:site_name" content="Vidivelli Rehabilitation Centre" />
-<meta property="og:updated_time" content="2025-11-15T11:00:07+00:00" />
-<meta property="article:published_time" content="2025-11-15T10:58:25+00:00" />
-<meta property="article:modified_time" content="2025-11-15T11:00:07+00:00" />
-<meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="Rehabilitation - Vidivelli Rehabilitation Centre" />
-<meta name="twitter:description" content="Rehabilitation is more than recovery—it is the process of rebuilding strength, confidence, and purpose after overcoming addiction or personal challenges. Our" />
-<meta name="twitter:label1" content="Time to read" />
-<meta name="twitter:data1" content="Less than a minute" />
-<script type="application/ld+json" class="rank-math-schema">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"{{ config('site.url') }}/#organization","name":"Vidivelli Rehabilitation Centre","url":"/","logo":{"@type":"ImageObject","@id":"{{ config('site.url') }}/#logo","url":"{{ $A }}assets/uploads/vidivelli/favicon-256.png","contentUrl":"{{ $A }}assets/uploads/vidivelli/favicon-256.png","caption":"Vidivelli Rehabilitation Centre","inLanguage":"en-US","width":"512","height":"512"}},{"@type":"WebSite","@id":"{{ config('site.url') }}/#website","url":"/","name":"Vidivelli Rehabilitation Centre","publisher":{"@id":"{{ config('site.url') }}/#organization"},"inLanguage":"en-US"},{"@type":"ImageObject","@id":"{{ $A }}assets/uploads/vidivelli/page-rehabilitation.jpg","url":"{{ $A }}assets/uploads/vidivelli/page-rehabilitation.jpg","width":"200","height":"200","inLanguage":"en-US"},{"@type":"WebPage","@id":"{{ config('site.url') }}/rehabilitation/#webpage","url":"/rehabilitation","name":"Rehabilitation - Vidivelli Rehabilitation Centre","datePublished":"2025-11-15T10:58:25+00:00","dateModified":"2025-11-15T11:00:07+00:00","isPartOf":{"@id":"{{ config('site.url') }}/#website"},"primaryImageOfPage":{"@id":"{{ $A }}assets/uploads/vidivelli/page-rehabilitation.jpg"},"inLanguage":"en-US"},{"@type":"Person","@id":"{{ config('site.url') }}/author/admin/","name":"admin","url":"{{ config('site.url') }}/author/admin/","image":{"@type":"ImageObject","@id":"https://secure.gravatar.com/avatar/4fb1637c8ffbfa380f4820d8b6a2eb8f4431a443b39d1583a7476525cd7204c3?s=96&amp;d=mm&amp;r=g","url":"https://secure.gravatar.com/avatar/4fb1637c8ffbfa380f4820d8b6a2eb8f4431a443b39d1583a7476525cd7204c3?s=96&amp;d=mm&amp;r=g","caption":"admin","inLanguage":"en-US"},"sameAs":["{{ config('site.url') }}"],"worksFor":{"@id":"{{ config('site.url') }}/#organization"}},{"@type":"Article","headline":"Rehabilitation - Vidivelli Rehabilitation Centre","datePublished":"2025-11-15T10:58:25+00:00","dateModified":"2025-11-15T11:00:07+00:00","author":{"@id":"{{ config('site.url') }}/author/admin/","name":"admin"},"publisher":{"@id":"{{ config('site.url') }}/#organization"},"description":"Rehabilitation is more than recovery\u2014it is the process of rebuilding strength, confidence, and purpose after overcoming addiction or personal challenges. Our","name":"Rehabilitation - Vidivelli Rehabilitation Centre","@id":"{{ config('site.url') }}/rehabilitation/#richSnippet","isPartOf":{"@id":"{{ config('site.url') }}/rehabilitation/#webpage"},"image":{"@id":"{{ $A }}assets/uploads/vidivelli/page-rehabilitation.jpg"},"inLanguage":"en-US","mainEntityOfPage":{"@id":"{{ config('site.url') }}/rehabilitation/#webpage"}}]}</script>
-<!-- /Rank Math WordPress SEO plugin -->
+@include('partials.seo', ['seoKey' => 'rehabilitation', 'seoDefaults' => [
+    'title' => 'Rehabilitation - Vidivelli Rehabilitation Centre',
+    'description' => 'Rehabilitation is more than recovery—it is the process of rebuilding strength, confidence, and purpose after overcoming addiction or personal challenges. Our',
+    'path' => '/rehabilitation',
+]])
 
 
 

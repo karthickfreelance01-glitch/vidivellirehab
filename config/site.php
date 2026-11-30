@@ -21,5 +21,12 @@ return [
     /* Where contact-form enquiries are delivered. */
     'enquiry_email' => env('ENQUIRY_EMAIL', 'vidivellirebacentre@gmail.com'),
 
+    /* Social profiles shown in the header/footer. Leave empty to hide an icon. */
+    'social' => [
+        'facebook'  => env('SOCIAL_FACEBOOK', ''),
+        'instagram' => env('SOCIAL_INSTAGRAM', ''),
+        'youtube'   => env('SOCIAL_YOUTUBE', ''),
+    ],
+
     'contact_success' => 'Thanks for reaching out. Our team will contact you shortly.',
 ];
