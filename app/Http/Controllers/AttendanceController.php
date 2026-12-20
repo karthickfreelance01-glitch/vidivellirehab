@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use DB;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Schema;
 
 class AttendanceController extends Controller
 {
@@ -52,8 +53,12 @@ class AttendanceController extends Controller
 
    public function bulkStore(Request $request)
     {
-        $date = $request->attendance_date;
-        $attendances = $request->attendance;
+        $date = $request->attendance_date ?: Carbon::today()->toDateString();
+        $attendances = (array) $request->input('attendance', []);
+
+        if (empty($attendances)) {
+            return redirect()->route('attendance.today')->with('error', 'No staff selected to mark attendance.');
+        }
 
         foreach($attendances as $staff_id => $status){
             DB::table('staff_attendance')
@@ -316,7 +321,22 @@ public function salary(Request $request)
     ];
     sort($roles);
 
+    /* Salary already paid for this period (Pay button on the report) */
+    $salaryPaid = collect();
+    $salaryPaymentsReady = Schema::hasTable('staff_salary_payments');
+    if ($salaryPaymentsReady && $staff->isNotEmpty()) {
+        $salaryPaid = DB::table('staff_salary_payments')
+            ->where('period_from', '>=', $from)
+            ->where('period_to', '<=', $to)
+            ->whereIn('staff_id', $staff->pluck('id'))
+            ->groupBy('staff_id')
+            ->select('staff_id', DB::raw('SUM(amount) as paid'))
+            ->pluck('paid', 'staff_id');
+    }
+
     return view('attendance.salary_reports', compact(
+        'salaryPaid',
+        'salaryPaymentsReady',
         'allStaff',
         'staff',
         'dates',
@@ -329,6 +349,61 @@ public function salary(Request $request)
     ));
 }
 
+
+/** Attendance Salary Report > Pay: save a salary payment for the report period. */
+public function salaryPay(Request $request)
+{
+    $request->validate([
+        'staff_id'     => 'required|integer',
+        'period_from'  => 'required|date',
+        'period_to'    => 'required|date|after_or_equal:period_from',
+        'amount'       => 'required|numeric|min:0.01',
+        'payment_date' => 'required|date',
+        'payment_mode' => 'nullable|string|max:50',
+        'notes'        => 'nullable|string|max:500',
+    ]);
+
+    if (!Schema::hasTable('staff_salary_payments')) {
+        return response()->json(['message' => 'Please run "php artisan migrate" first.'], 422);
+    }
+
+    DB::table('staff_salary_payments')->insert([
+        'staff_id'     => $request->staff_id,
+        'period_from'  => $request->period_from,
+        'period_to'    => $request->period_to,
+        'amount'       => $request->amount,
+        'payment_date' => $request->payment_date,
+        'payment_mode' => $request->payment_mode,
+        'notes'        => $request->notes,
+        'created_at'   => now(),
+        'updated_at'   => now(),
+    ]);
+
+    return response()->json(['success' => true, 'message' => 'Salary payment saved.']);
+}
+
+/** Payments of one staff member inside the report period (History). */
+public function salaryPayments(Request $request, $staffId)
+{
+    if (!Schema::hasTable('staff_salary_payments')) {
+        return response()->json([]);
+    }
+
+    return response()->json(
+        DB::table('staff_salary_payments')
+            ->where('staff_id', $staffId)
+            ->when($request->from, fn ($q) => $q->where('period_from', '>=', $request->from))
+            ->when($request->to, fn ($q) => $q->where('period_to', '<=', $request->to))
+            ->orderBy('payment_date')->orderBy('id')
+            ->get()
+    );
+}
+
+public function salaryPaymentDelete($id)
+{
+    DB::table('staff_salary_payments')->where('id', $id)->delete();
+    return response()->json(['success' => true, 'message' => 'Payment deleted.']);
+}
 
 public function updateAttendanceStatus(Request $request)
 {

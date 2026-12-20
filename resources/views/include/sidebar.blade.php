@@ -122,6 +122,17 @@ $role = Auth::user()->role ?? '';
                     </a>
                 </li>
 
+                <!-- ================= INTAKE FORMS ================= -->
+                <li class="menu-title"><span>Intake Forms</span></li>
+                @foreach(config('intake_forms', []) as $intakeType => $intakeForm)
+                <li>
+                    <a href="{{ route('intake.index', $intakeType) }}" class="{{ request()->is('intake-forms/'.$intakeType.'*') ? 'active' : '' }}">
+                        <i class="{{ $intakeForm['icon'] }}"></i>
+                        <span>{{ $intakeForm['menu'] }}</span>
+                    </a>
+                </li>
+                @endforeach
+
                 <!-- ================= DOCUMENT REPORTS ================= -->
                 <li class="submenu">
                     <a href="javascript:void(0);">
@@ -300,6 +311,17 @@ $role = Auth::user()->role ?? '';
                         <span>Psychologist Notes</span>
                     </a>
                 </li>
+
+                <!-- ================= INTAKE FORMS ================= -->
+                <li class="menu-title"><span>Intake Forms</span></li>
+                @foreach(config('intake_forms', []) as $intakeType => $intakeForm)
+                <li>
+                    <a href="{{ route('intake.index', $intakeType) }}" class="{{ request()->is('intake-forms/'.$intakeType.'*') ? 'active' : '' }}">
+                        <i class="{{ $intakeForm['icon'] }}"></i>
+                        <span>{{ $intakeForm['menu'] }}</span>
+                    </a>
+                </li>
+                @endforeach
 
                 <!-- ================= DOCUMENT REPORTS ================= -->
                 <li class="submenu">

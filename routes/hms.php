@@ -44,6 +44,7 @@ use App\Http\Controllers\InternshipController;
 use App\Http\Controllers\FollowUpController;
 use App\Http\Controllers\PatientAccountController;
 use App\Http\Controllers\PsychologistnotesController;
+use App\Http\Controllers\IntakeFormController;
 
 Route::middleware(['auth', 'role:admin,staff'])->group(function () {
 
@@ -93,6 +94,9 @@ Route::middleware(['auth', 'role:admin,staff'])->group(function () {
 // Date range attendance report
 Route::get('attendance/date-report', [AttendanceController::class, 'dateRangeReport'])->name('attendance.dateReport');
 Route::get('attendance_salary_report', [AttendanceController::class, 'salary']);
+Route::post('attendance_salary_report/pay', [AttendanceController::class, 'salaryPay'])->name('salary.pay');
+Route::get('attendance_salary_report/payments/{staffId}', [AttendanceController::class, 'salaryPayments'])->name('salary.payments');
+Route::post('attendance_salary_report/payments/{id}/delete', [AttendanceController::class, 'salaryPaymentDelete'])->name('salary.payment.delete');
 
 // Vendor Master Routes
     Route::get('vendors', [VendorsController::class, 'index'])->name('vendors');        
@@ -143,6 +147,8 @@ Route::get('attendance_salary_report', [AttendanceController::class, 'salary']);
 
     Route::get('patient/billing', [BillingController::class, 'create'])->name('patient.billing.create');
     Route::post('patient/billing', [BillingController::class, 'store'])->name('patient.billing.store');
+    Route::get('patient/billing/summary/{id}', [BillingController::class, 'patientSummary'])->name('patient.billing.summary');
+    Route::get('patient/billing/receipt/{id}/pdf', [BillingController::class, 'receiptPdf'])->name('patient.billing.receipt.pdf');
     Route::get('patient/billing/reports', [BillingController::class, 'patientbillreports'])->name('patient.billing.reports');
     
     // Billing Details
@@ -168,6 +174,7 @@ Route::get('attendance_salary_report', [AttendanceController::class, 'salary']);
     Route::post('billing/update-monthly', [PatientController::class, 'updateMonthlyBill']);
     Route::post('billing/delete-monthly', [PatientController::class, 'deleteMonthlyBill']);
     Route::get('billing/get-payment/{ip_number}/{index}', [PatientController::class, 'getPayment']);
+    Route::get('billing/payment-receipt-pdf', [PatientController::class, 'paymentReceiptPdf'])->name('billing.payment.receipt.pdf');
     Route::post('billing/update-payment', [PatientController::class, 'updatePayment']);
     Route::post('billing/delete-payment', [PatientController::class, 'deletePayment']);
 
@@ -378,6 +385,23 @@ Route::get('internships/view/{id}', [InternshipController::class,'view']);
     Route::get('psychologist-notes/{id}/edit', [PsychologistnotesController::class, 'edit'])->name('psychologistnotes.edit');
     Route::post('psychologist-notes/{id}/update', [PsychologistnotesController::class, 'update'])->name('psychologistnotes.update');
     Route::delete('psychologist-notes/{id}', [PsychologistnotesController::class, 'destroy'])->name('psychologistnotes.destroy');
+
+    // Intake forms: Nurse Intake / Psychology Intake / Counsellor Note (fields in config/intake_forms.php)
+    Route::get('intake-forms-patient/{id}', [IntakeFormController::class, 'patient'])->name('intake.patient');
+    Route::prefix('intake-forms/{type}')
+        ->where(['type' => 'nurse-intake|psychology-intake|counsellor-note', 'id' => '[0-9]+'])
+        ->name('intake.')
+        ->group(function () {
+            Route::get('/', [IntakeFormController::class, 'index'])->name('index');
+            Route::get('create', [IntakeFormController::class, 'create'])->name('create');
+            Route::post('/', [IntakeFormController::class, 'store'])->name('store');
+            Route::get('{id}', [IntakeFormController::class, 'show'])->name('show');
+            Route::get('{id}/edit', [IntakeFormController::class, 'edit'])->name('edit');
+            Route::put('{id}', [IntakeFormController::class, 'update'])->name('update');
+            Route::delete('{id}', [IntakeFormController::class, 'destroy'])->name('destroy');
+            Route::get('{id}/print', [IntakeFormController::class, 'print'])->name('print');
+            Route::get('{id}/pdf', [IntakeFormController::class, 'pdf'])->name('pdf');
+        });
 
     // Medicine issue edit / delete — the URLs the existing views post to
     Route::post('medicine-issues/update/{id}', [MedicineIssueController::class, 'update']);

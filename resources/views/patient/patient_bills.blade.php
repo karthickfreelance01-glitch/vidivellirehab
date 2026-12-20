@@ -32,8 +32,8 @@ $role = Auth::user()->role ?? '';
                                                 <th>Patient</th>
                                                 <th>Admission Date</th>
                                                 <th>Bill Summary</th>
-                                                <th>Total Paid (â‚¹)</th>
-                                                <th>Pending (â‚¹)</th>
+                                                <th>Total Paid (₹)</th>
+                                                <th>Pending (₹)</th>
                                                 <th>History</th>
                                                 <th>Actions</th>
                                             </tr>
@@ -110,7 +110,7 @@ $role = Auth::user()->role ?? '';
     </div>
 </div>
 
-<!-- âœ… Add Payment Modal -->
+<!-- ✅ Add Payment Modal -->
 <div class="modal fade" id="addPaymentModal" tabindex="-1">
     <div class="modal-dialog">
         <form id="addPaymentForm">
@@ -124,7 +124,7 @@ $role = Auth::user()->role ?? '';
                 </div>
                 <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Received Amount (â‚¹)</label>
+                        <label class="form-label fw-bold">Received Amount (₹)</label>
                         <input type="number" step="0.01" name="received_amount" id="received_amount" class="form-control" required>
                     </div>
 
@@ -160,7 +160,7 @@ $role = Auth::user()->role ?? '';
 
 
 
-<!-- âœ… Payment History Modal -->
+<!-- ✅ Payment History Modal -->
 <div class="modal fade" id="paymentHistoryModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content rounded-4 shadow-lg">
@@ -172,6 +172,7 @@ $role = Auth::user()->role ?? '';
                 <table class="table table-bordered table-striped">
                     <thead class="table-light">
                         <tr>
+                            <th>Receipt No</th>
                             <th>Date</th>
                             <th>Amount (₹)</th>
                             <th>Mode</th>
@@ -188,47 +189,41 @@ $role = Auth::user()->role ?? '';
     </div>
 </div>
 
-<!-- âœ… Print Template (hidden) -->
+<!-- ✅ Print Template (hidden) — A5 payment receipt -->
 <div id="printTemplate" style="display:none;">
-    <div style="font-family:'Segoe UI',Arial; padding:25px; border:1px solid #ccc; border-radius:10px;">
+    <div style="font-family:'Segoe UI',Arial; padding:14px 16px; border:1px solid #ccc; border-radius:8px;">
        <div style="text-align:center;">
-            <img src="{{ asset('assets/uploads/vidivelli/vidivelli-logo.png') }}" alt="Logo" style="height:150px;">
-            <h2 style="margin:5px 0;color:#026b07;">De-Addiction & Rehabilitation center</h2>
-            <p>SF-436, Saamanaickenpalayam Road, Vellamadai, Coimbatore, Tamil Nadu 641110<br>
-           Ph : +91 96777 14911  <br> Email : vidivellirebacentre@gmail.com</p>
+            <img src="{{ asset('assets/uploads/vidivelli/vidivelli-logo.png') }}" alt="Logo" style="height:60px;">
+            <h2 style="margin:4px 0;color:#026b07;font-size:17px;">De-Addiction & Rehabilitation center</h2>
+            <p style="margin:0;font-size:11px;line-height:1.4;">SF-436, Saamanaickenpalayam Road, Vellamadai, Coimbatore, Tamil Nadu 641110<br>
+           Ph : +91 96777 14911 &nbsp;|&nbsp; Email : vidivellirebacentre@gmail.com</p>
         </div>
-        <hr style="border:1px solid #007bff;margin:15px 0;">
-        <h4 style="text-align:center;text-decoration:underline;">Payment Receipt</h4>
-        <table style="width:100%;margin-top:10px;font-size:15px;">
+        <hr style="border:0;border-top:1px solid #007bff;margin:10px 0;">
+        <h4 style="text-align:center;text-decoration:underline;margin:4px 0 8px;font-size:15px;">Payment Receipt</h4>
+        <table style="width:100%;font-size:13px;border-collapse:collapse;">
             <tr>
-                <td><strong>Patient Name:</strong></td>
-                <td id="printPatientName"></td>
-                <td><strong>IP Number:</strong></td>
-                <td id="printIpNumber"></td>
+                <td style="padding:4px 2px;width:22%;"><strong style="white-space:nowrap;">Receipt No:</strong></td>
+                <td style="padding:4px 2px;width:28%;font-weight:bold;" id="printReceiptNo"></td>
+                <td style="padding:4px 2px;width:22%;"><strong style="white-space:nowrap;">Payment Date:</strong></td>
+                <td style="padding:4px 2px;width:28%;" id="printDate"></td>
             </tr>
             <tr>
-                <td><strong>Payment Date:</strong></td>
-                <td id="printDate"></td>
-                <td><strong>Payment Mode:</strong></td>
-                <td id="printMode"></td>
+                <td style="padding:4px 2px;"><strong style="white-space:nowrap;">Patient Name:</strong></td>
+                <td style="padding:4px 2px;" id="printPatientName"></td>
+                <td style="padding:4px 2px;"><strong style="white-space:nowrap;">IP Number:</strong></td>
+                <td style="padding:4px 2px;" id="printIpNumber"></td>
             </tr>
             <tr>
-                <td><strong>Amount Paid (â‚¹):</strong></td>
-                <td colspan="3" id="printAmount" style="font-weight:bold;font-size:16px;color:#28a745;"></td>
+                <td style="padding:4px 2px;"><strong style="white-space:nowrap;">Amount Paid (₹):</strong></td>
+                <td style="padding:4px 2px;font-weight:bold;font-size:15px;color:#28a745;" id="printAmount"></td>
+                <td style="padding:4px 2px;"><strong style="white-space:nowrap;">Payment Mode:</strong></td>
+                <td style="padding:4px 2px;" id="printMode"></td>
             </tr>
             <tr>
-                <td><strong>Remarks:</strong></td>
-                <td colspan="3" id="printRemarks"></td>
+                <td style="padding:4px 2px;vertical-align:top;"><strong style="white-space:nowrap;">Remarks:</strong></td>
+                <td style="padding:4px 2px;" colspan="3" id="printRemarks"></td>
             </tr>
         </table>
-        <hr style="border:1px dashed #aaa;margin:15px 0;">
-        <div style="margin-top:40px;display:flex;justify-content:space-between;font-size:14px;">
-            <div>
-                <p>__________________________<br><strong>Authorized Signature</strong></p>
-            </div>
-        </div>
-        <hr style="border:1px solid #007bff;">
-       <p style="text-align:center;font-size:13px;margin:5px 0;">Thank you for choosing <strong>ICDS</strong>. Wishing you good health!</p>
     </div>
 </div>
 <!-- ✅ Monthly Bill Modal (only one clean version) -->
@@ -326,7 +321,7 @@ $role = Auth::user()->role ?? '';
 </div>
 
 
-<!-- âœ… Scripts -->
+<!-- ✅ Scripts -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
@@ -338,14 +333,14 @@ $(document).ready(function(){
     $('#billingTable').DataTable({ pageLength: 10 });
 });
 
-// âœ… Show Add Payment Modal
+// ✅ Show Add Payment Modal
 function showAddPaymentModal(id){
     $('#modal_patient_id').val(id);
     $('#received_amount').val('');
     $('#addPaymentModal').modal('show');
 }
 
-// âœ… Save Payment
+// ✅ Save Payment
 $('#addPaymentForm').submit(function(e){
     e.preventDefault();
     $.ajax({
@@ -357,8 +352,8 @@ $('#addPaymentForm').submit(function(e){
     });
 });
 
-// âœ… Show Monthly Modal
-// âœ… Show Monthly Modal with automatic month options
+// ✅ Show Monthly Modal
+// ✅ Show Monthly Modal with automatic month options
 function showMonthlyModal(patientId) {
     $('#monthly_patient_id').val(patientId);
 
@@ -378,7 +373,7 @@ function showMonthlyModal(patientId) {
     });
 }
 
-// âœ… Generate month options up to current date
+// ✅ Generate month options up to current date
 function generateMonthOptions(bills) {
     let lastToDate = null;
     if (bills.length > 0) {
@@ -406,13 +401,13 @@ function generateMonthOptions(bills) {
 
     // If partial extra days exist
     if (startDate && startDate < today) {
-        options.push(`<option value="${formatDate(startDate)}|${formatDate(today)}">Extra Days â€” (${formatDate(startDate)} to ${formatDate(today)})</option>`);
+        options.push(`<option value="${formatDate(startDate)}|${formatDate(today)}">Extra Days — (${formatDate(startDate)} to ${formatDate(today)})</option>`);
     }
 
     return options.join('');
 }
 
-// âœ… Helpers
+// ✅ Helpers
 function formatDate(date) {
     const d = new Date(date);
     return d.toISOString().split('T')[0];
@@ -424,7 +419,7 @@ function ordinal(n) {
 }
 
 
-// âœ… Save Monthly Bill
+// ✅ Save Monthly Bill
 $('#addMonthlyForm').submit(function(e){
     e.preventDefault();
     $.ajax({
@@ -436,13 +431,13 @@ $('#addMonthlyForm').submit(function(e){
     });
 });
 
-// âœ… Payment History
+// ✅ Payment History
 function showPaymentHistoryModal(name, ip, paymentsJson){
     const payments = JSON.parse(paymentsJson || '[]');
     const rows = payments.length ? payments.map(p => `
         <tr>
             <td>${p.date}</td>
-            <td>â‚¹${p.amount}</td>
+            <td>₹${p.amount}</td>
             <td>${p.mode}</td>
             <td><button class="btn btn-sm btn-outline-primary" onclick="printBill('${name}','${ip}','${p.amount}','${p.date}','${p.mode}','${p.remarks||''}')">Print</button></td>
         </tr>`).join('') :
@@ -451,16 +446,18 @@ function showPaymentHistoryModal(name, ip, paymentsJson){
     $('#paymentHistoryModal').modal('show');
 }
 
-// âœ… Print Receipt
-function printBill(name, ip, amount, date, mode, remarks){
+// ✅ Print Receipt
+function printBill(name, ip, amount, date, mode, remarks, receiptNo){
+    const d = /^\d{4}-\d{2}-\d{2}/.test(date || '') ? date.substr(8,2) + '-' + date.substr(5,2) + '-' + date.substr(0,4) : (date || '');
+    $('#printReceiptNo').text(receiptNo || '-');
     $('#printPatientName').text(name);
     $('#printIpNumber').text(ip);
-    $('#printDate').text(date);
+    $('#printDate').text(d);
     $('#printMode').text(mode);
-    $('#printAmount').text(parseFloat(amount).toFixed(2));
+    $('#printAmount').text('₹' + parseFloat(amount).toFixed(2));
     $('#printRemarks').text(remarks);
-    const printWindow = window.open('', '_blank', 'width=800,height=600');
-    printWindow.document.write(`<html><head><title>Payment Receipt</title></head><body>${$('#printTemplate').html()}</body></html>`);
+    const printWindow = window.open('', '_blank', 'width=600,height=800');
+    printWindow.document.write(`<html><head><meta charset="UTF-8"><title>Payment Receipt</title><style>@page { size: A5 portrait; margin: 8mm; } body { margin: 0; }</style></head><body>${$('#printTemplate').html()}</body></html>`);
     printWindow.document.close();
     printWindow.print();
 }
@@ -487,15 +484,20 @@ function showPaymentHistoryModal(name, ip, paymentsJson){
 
     const rows = payments.length ? payments.map((p, index) => `
         <tr>
+            <td>${p.receipt_no || '-'}</td>
             <td>${p.date}</td>
             <td>₹${parseFloat(p.amount).toFixed(2)}</td>
             <td>${p.mode}</td>
             <td>${p.remarks || '-'}</td>
             <td>
                 <button class="btn btn-sm btn-outline-primary"
-                    onclick="printBill('${name}','${ip}','${p.amount}','${p.date}','${p.mode}','${p.remarks||''}')">
+                    onclick="printBill('${name}','${ip}','${p.amount}','${p.date}','${p.mode}','${p.remarks||''}','${p.receipt_no||''}')">
                     Print
                 </button>
+                <a class="btn btn-sm btn-outline-success"
+                   href="{{ route('billing.payment.receipt.pdf') }}?ip=${encodeURIComponent(ip)}&index=${index}">
+                    Download
+                </a>
             </td>
            <td>
     ${
@@ -516,7 +518,7 @@ function showPaymentHistoryModal(name, ip, paymentsJson){
 </td>
         </tr>
     `).join('') :
-    `<tr><td colspan="6" class="text-center text-muted">No payments found</td></tr>`;
+    `<tr><td colspan="7" class="text-center text-muted">No payments found</td></tr>`;
 
     $('#paymentHistoryBody').html(rows);
     $('#paymentHistoryModal').modal('show');

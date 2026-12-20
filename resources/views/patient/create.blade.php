@@ -23,7 +23,8 @@
                         <div class="row g-3">
                             <div class="col-md-3">
                                 <label class="form-label">IP No <span class="text-danger">*</span></label>
-                                <input type="text" name="ip_number" class="form-control"  required autofocus>
+                                <input type="text" name="ip_number" class="form-control" value="{{ old('ip_number', $newRegNo) }}" required>
+                                <small class="text-muted">Auto-generated from the last IP No</small>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">Admission Date <span class="text-danger">*</span></label>
@@ -32,10 +33,6 @@
                             <div class="col-md-3">
                                 <label class="form-label">Admission Time <span class="text-danger">*</span></label>
                                 <input type="text" id="time_of_admission" name="time_of_admission" class="form-control" placeholder="hh:mm AM/PM" required>
-                            </div>
-                            <div class="col-md-3">
-                                <label class="form-label">Duration/Month<span class="text-danger">*</span></label>
-                                <input type="text" name="duration_month" class="form-control" placeholder="duration_month" required >
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">Patient Name <span class="text-danger">*</span></label>
@@ -76,6 +73,16 @@
                             <div class="col-md-3">
                                 <label class="form-label">Occupation</label>
                                 <input type="text" name="occupation" class="form-control">
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Father Name</label>
+                                <input type="text" name="father_name" class="form-control" placeholder="Father's Name">
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Mother Name</label>
+                                <input type="text" name="mother_name" class="form-control" placeholder="Mother's Name">
                             </div>
 
                             <div class="col-md-3">
@@ -131,10 +138,6 @@
                                 <input type="file" name="photo" class="form-control" accept="image/*">
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">Blood Group </label>
-                                <input type="text" name="blood_group" class="form-control" >
-                            </div>
-                            <div class="col-md-3">
                                 <label class="form-label">Staff Name </label>
                                 <select class="form-control select2" name="staff_name">
                                     <option value ="">Select Staff</option>
@@ -153,12 +156,12 @@
                         <div class="row g-3 mb-3">
                             <div class="col-md-2">
                                 <label class="form-label fw-bold">Monthly (₹)</label>
-                                <input type="number" id="monthly_amount" name="monthly_amount" class="form-control" step="0.01"  required>
+                                <input type="number" id="monthly_amount" name="monthly_amount" class="form-control" step="0.01" min="0">
                             </div>
-                            <!--<div class="col-md-2">-->
-                            <!--    <label class="form-label fw-bold">Pick Up (₹)</label>-->
-                            <!--    <input type="number" id="pick_up" name="pick_up" class="form-control" step="0.01" min="0" value="0">-->
-                            <!--</div>-->
+                            <div class="col-md-2">
+                                <label class="form-label fw-bold">Pick Up Charge (₹)</label>
+                                <input type="number" id="pick_up" name="pick_up" class="form-control" step="0.01" min="0" value="0">
+                            </div>
                             <!-- <div class="col-md-2">
                                 <label class="form-label fw-bold">Medicine (₹)</label>
                                 <input type="number" id="medicine" name="medicine" class="form-control" step="0.01" min="0" value="0">
@@ -173,7 +176,7 @@
                             </div>
                             <div class="col-md-2 mt-3">
                                 <label class="form-label fw-bold">Received (₹)</label>
-                                <input type="number" id="received_amount" name="received_amount" class="form-control" step="0.01" min="0" value="0" required>
+                                <input type="number" id="received_amount" name="received_amount" class="form-control" step="0.01" min="0" value="0">
                             </div>
                             <div class="col-md-2 mt-3">
                                 <label class="form-label fw-bold">Pending (₹)</label>
@@ -184,7 +187,7 @@
                         <div class="row mb-4">
                             <div class="col-md-6">
                                 <label class="form-label fw-bold">Payment Mode</label>
-                                <select name="payment_mode" id="payment_mode" class="form-select select2" required>
+                                <select name="payment_mode" id="payment_mode" class="form-select select2">
                                     <option value="">Select</option>
                                     <option value="cash">Cash</option>
                                     <option value="card">Card</option>
@@ -195,7 +198,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Account type</label>
-                                <select name="accounttype" id="" class="form-control" required>
+                                <select name="accounttype" id="" class="form-control">
                                     <option value="">-- Select Account type --</option>
                                     <option value="Cash">Cash</option>
                                     <option value="Savings-SBI">Savings SBI</option>

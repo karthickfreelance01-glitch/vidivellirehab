@@ -29,8 +29,8 @@ use Carbon\Carbon;
                                                 <th>Patient</th>
                                                 <th>Admission Date</th>
                                                 <th>Bill Summary</th>
-                                                <th>Total Paid (â‚¹)</th>
-                                                <th>Pending (â‚¹)</th>
+                                                <th>Total Paid (₹)</th>
+                                                <th>Pending (₹)</th>
                                                 <th>History</th>
                                                 <th>Actions</th>
                                             </tr>
@@ -51,8 +51,8 @@ use Carbon\Carbon;
                                                     <!--    <ul class="list-unstyled small mb-0">-->
                                                     <!--        @foreach($bill->filled_months as $month)-->
                                                     <!--            <li>-->
-                                                    <!--                <b>{{ $month['month_label'] }}</b> â€” -->
-                                                    <!--                â‚¹{{ number_format($month['amount'], 2) }}-->
+                                                    <!--                <b>{{ $month['month_label'] }}</b> — -->
+                                                    <!--                ₹{{ number_format($month['amount'], 2) }}-->
                                                     <!--                <small class="text-muted">-->
                                                     <!--                    ({{ $month['period'] }})-->
                                                     <!--                </small>-->
@@ -160,7 +160,7 @@ use Carbon\Carbon;
 
 
 
-<!-- âœ… Add Payment Modal -->
+<!-- ✅ Add Payment Modal -->
 <div class="modal fade" id="addPaymentModal" tabindex="-1">
     <div class="modal-dialog">
         <form id="addPaymentForm">
@@ -174,7 +174,7 @@ use Carbon\Carbon;
                 </div>
                 <div class="modal-body p-4">
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Received Amount (â‚¹)</label>
+                        <label class="form-label fw-bold">Received Amount (₹)</label>
                         <input type="number" step="0.01" name="received_amount" id="received_amount" class="form-control" required>
                     </div>
 
@@ -208,7 +208,7 @@ use Carbon\Carbon;
     </div>
 </div>
 
-<!-- âœ… Add Monthly Bill Modal -->
+<!-- ✅ Add Monthly Bill Modal -->
 <div class="modal fade" id="addMonthlyModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <form id="addMonthlyForm">
@@ -217,7 +217,7 @@ use Carbon\Carbon;
 
             <div class="modal-content rounded-4 shadow-lg">
                 <div class="modal-header bg-warning text-dark">
-                    <h5 class="modal-title fw-semibold">âž• Add Monthly Bill</h5>
+                    <h5 class="modal-title fw-semibold">➕ Add Monthly Bill</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
 
@@ -230,7 +230,7 @@ use Carbon\Carbon;
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Amount (â‚¹)</label>
+                        <label class="form-label fw-bold">Amount (₹)</label>
                         <input type="number" name="monthly_amount" class="form-control" required min="0" step="0.01">
                     </div>
                 </div>
@@ -245,7 +245,7 @@ use Carbon\Carbon;
 </div>
 
 
-<!-- âœ… Payment History Modal -->
+<!-- ✅ Payment History Modal -->
 <div class="modal fade" id="paymentHistoryModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
         <div class="modal-content rounded-4 shadow-lg">
@@ -258,7 +258,7 @@ use Carbon\Carbon;
                     <thead class="table-light">
                         <tr>
                             <th>Date</th>
-                            <th>Amount (â‚¹)</th>
+                            <th>Amount (₹)</th>
                             <th>Mode</th>
                             <th>Print</th>
                         </tr>
@@ -270,7 +270,7 @@ use Carbon\Carbon;
     </div>
 </div>
 
-<!-- âœ… Print Template (hidden) -->
+<!-- ✅ Print Template (hidden) -->
 <div id="printTemplate" style="display:none;">
     <div style="font-family:'Segoe UI',Arial; padding:25px; border:1px solid #ccc; border-radius:10px;">
         <div style="text-align:center;">
@@ -295,7 +295,7 @@ use Carbon\Carbon;
                 <td id="printMode"></td>
             </tr>
             <tr>
-                <td><strong>Amount Paid (â‚¹):</strong></td>
+                <td><strong>Amount Paid (₹):</strong></td>
                 <td colspan="3" id="printAmount" style="font-weight:bold;font-size:16px;color:#28a745;"></td>
             </tr>
             <tr>
@@ -314,7 +314,7 @@ use Carbon\Carbon;
     </div>
 </div>
 
-<!-- âœ… Scripts -->
+<!-- ✅ Scripts -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script src="https://cdn.datatables.net/1.13.5/js/jquery.dataTables.min.js"></script>
@@ -325,14 +325,14 @@ $(document).ready(function(){
 });
 
 
-// âœ… Show Add Payment Modal
+// ✅ Show Add Payment Modal
 function showAddPaymentModal(id){
     $('#modal_patient_id').val(id);
     $('#received_amount').val('');
     $('#addPaymentModal').modal('show');
 }
 
-// âœ… Save Payment
+// ✅ Save Payment
 $('#addPaymentForm').submit(function(e){
     e.preventDefault();
     $.ajax({
@@ -344,8 +344,8 @@ $('#addPaymentForm').submit(function(e){
     });
 });
 
-// âœ… Show Monthly Modal
-// âœ… Show Monthly Modal with automatic month options
+// ✅ Show Monthly Modal
+// ✅ Show Monthly Modal with automatic month options
 function showMonthlyModal(patientId) {
     $('#monthly_patient_id').val(patientId);
 
@@ -365,7 +365,7 @@ function showMonthlyModal(patientId) {
     });
 }
 
-// âœ… Generate month options up to current date
+// ✅ Generate month options up to current date
 function generateMonthOptions(bills) {
     let lastToDate = null;
     if (bills.length > 0) {
@@ -382,7 +382,7 @@ function generateMonthOptions(bills) {
         const endDate = new Date(startDate);
         endDate.setMonth(endDate.getMonth() + 1);
 
-        const label = ordinal(++count) + " Month â€” (" + 
+        const label = ordinal(++count) + " Month — (" + 
             formatDate(startDate) + " to " + formatDate(endDate) + ")";
         
         options.push(`<option value="${formatDate(startDate)}|${formatDate(endDate)}">${label}</option>`);
@@ -393,13 +393,13 @@ function generateMonthOptions(bills) {
 
     // If partial extra days exist
     if (startDate && startDate < today) {
-        options.push(`<option value="${formatDate(startDate)}|${formatDate(today)}">Extra Days â€” (${formatDate(startDate)} to ${formatDate(today)})</option>`);
+        options.push(`<option value="${formatDate(startDate)}|${formatDate(today)}">Extra Days — (${formatDate(startDate)} to ${formatDate(today)})</option>`);
     }
 
     return options.join('');
 }
 
-// âœ… Helpers
+// ✅ Helpers
 function formatDate(date) {
     const d = new Date(date);
     return d.toISOString().split('T')[0];
@@ -411,7 +411,7 @@ function ordinal(n) {
 }
 
 
-// âœ… Save Monthly Bill
+// ✅ Save Monthly Bill
 $('#addMonthlyForm').submit(function(e){
     e.preventDefault();
     $.ajax({
@@ -423,13 +423,13 @@ $('#addMonthlyForm').submit(function(e){
     });
 });
 
-// âœ… Payment History
+// ✅ Payment History
 function showPaymentHistoryModal(name, ip, paymentsJson){
     const payments = JSON.parse(paymentsJson || '[]');
     const rows = payments.length ? payments.map(p => `
         <tr>
             <td>${p.date}</td>
-            <td>â‚¹${p.amount}</td>
+            <td>₹${p.amount}</td>
             <td>${p.mode}</td>
             <td><button class="btn btn-sm btn-outline-primary" onclick="printBill('${name}','${ip}','${p.amount}','${p.date}','${p.mode}','${p.remarks||''}')">Print</button></td>
         </tr>`).join('') :
@@ -438,7 +438,7 @@ function showPaymentHistoryModal(name, ip, paymentsJson){
     $('#paymentHistoryModal').modal('show');
 }
 
-// âœ… Print Receipt
+// ✅ Print Receipt
 function printBill(name, ip, amount, date, mode, remarks){
     $('#printPatientName').text(name);
     $('#printIpNumber').text(ip);

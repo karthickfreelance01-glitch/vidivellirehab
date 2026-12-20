@@ -80,6 +80,75 @@
 
                 </div><!-- card end -->
 
+                {{-- Every save from Create Bill: pending payments, new charges, medicines --}}
+                <div class="card shadow-lg border-0 rounded-4 p-4 mt-4 mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                        <h4 class="text-primary fw-bold mb-0">🧾 All Billing Entries</h4>
+                        <div class="fw-bold">
+                            Total paid: <span class="text-success">₹{{ number_format(($entries ?? collect())->sum('paid_now'), 2) }}</span>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-striped table-hover align-middle" id="billingEntriesTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>S.no</th>
+                                    <th>Date</th>
+                                    <th>Bill No</th>
+                                    <th>IP No</th>
+                                    <th>Patient Name</th>
+                                    <th>Paid For</th>
+                                    <th>Previous Pending (₹)</th>
+                                    <th>New Charges (₹)</th>
+                                    <th>Paid Now (₹)</th>
+                                    <th>Balance Pending (₹)</th>
+                                    <th>Payment Mode</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach(($entries ?? collect()) as $e)
+                                <tr>
+                                    <td>{{ $loop->iteration }}</td>
+                                    <td data-order="{{ $e->bill_date }} {{ str_pad($e->id, 8, '0', STR_PAD_LEFT) }}">{{ \Carbon\Carbon::parse($e->bill_date)->format('d-m-Y') }}</td>
+                                    <td><span class="fw-bold text-primary">{{ $e->receipt_no }}</span></td>
+                                    <td>{{ $e->ip_number }}</td>
+                                    <td>{{ $e->patient_name }}</td>
+                                    <td style="min-width:220px; font-size:12px;">
+                                        @forelse($e->summary as $line)
+                                            <div>• {{ $line }}</div>
+                                        @empty
+                                            -
+                                        @endforelse
+                                    </td>
+                                    <td>₹{{ number_format($e->previous_pending, 2) }}</td>
+                                    <td>₹{{ number_format($e->new_charges, 2) }}</td>
+                                    <td class="text-success fw-bold">₹{{ number_format($e->paid_now, 2) }}</td>
+                                    <td class="{{ $e->balance_after > 0 ? 'text-danger' : 'text-success' }} fw-bold">
+                                        ₹{{ number_format($e->balance_after, 2) }}
+                                        @if($e->advance_after > 0)
+                                            <div class="small text-success">Advance ₹{{ number_format($e->advance_after, 2) }}</div>
+                                        @endif
+                                    </td>
+                                    <td>{{ $e->payment_mode ?? '-' }}</td>
+                                    <td class="text-center" style="white-space:nowrap;">
+                                        <a class="btn btn-sm btn-warning mb-1" href="{{ $e->bill_url }}" target="_blank">
+                                            <i class="fas fa-print"></i> View Bill
+                                        </a>
+                                        <a class="btn btn-sm btn-primary mb-1" href="{{ $e->pdf_url }}">
+                                            <i class="fas fa-download"></i> PDF
+                                        </a>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    @if(($entries ?? collect())->isEmpty())
+                        <p class="text-muted small mb-0">Entries appear here for bills saved from Create Bill after running <code>php artisan migrate</code>.</p>
+                    @endif
+                </div>
+
             </div>
         </div>
     </div>
@@ -313,6 +382,13 @@ $(function() {
         pageLength: 10,
         order: [[1, 'desc']]
     });
+
+    if ($('#billingEntriesTable tbody tr').length) {
+        $('#billingEntriesTable').DataTable({
+            pageLength: 10,
+            order: [[1, 'desc']]
+        });
+    }
 
     // VIEW BILL DETAILS
     $(document).on('click', '.view-details', function() {

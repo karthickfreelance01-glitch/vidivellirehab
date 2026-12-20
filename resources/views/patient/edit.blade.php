@@ -36,8 +36,8 @@
                                 <input type="text" name="time_of_admission" class="form-control" value="{{ $patient->time_of_admission }}" required>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label">Duration/Month <span class="text-danger">*</span></label>
-                                <input type="text" name="duration_month" class="form-control" value="{{ $patient->duration_month }}" required>
+                                <label class="form-label">Duration/Month</label>
+                                <input type="text" name="duration_month" class="form-control" value="{{ $patient->duration_month }}">
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label">Patient Name <span class="text-danger">*</span></label>
@@ -79,6 +79,16 @@
                             <div class="col-md-3">
                                 <label class="form-label">Occupation</label>
                                 <input type="text" name="occupation" class="form-control" value="{{ $patient->occupation }}">
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Father Name</label>
+                                <input type="text" name="father_name" class="form-control" value="{{ $patient->father_name ?? '' }}">
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label">Mother Name</label>
+                                <input type="text" name="mother_name" class="form-control" value="{{ $patient->mother_name ?? '' }}">
                             </div>
 
                             <div class="col-md-3">
@@ -144,6 +154,11 @@
                                 <label class="form-label fw-bold">Monthly (₹)</label>
                                 <input type="number" id="monthly_amount" name="monthly_amount" class="form-control" step="0.01"
                                        value="{{ $bill->monthly_amount ?? 0 }}">
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label fw-bold">Pick Up Charge (₹)</label>
+                                <input type="number" id="pick_up" name="pick_up" class="form-control" step="0.01" min="0"
+                                       value="{{ $bill->pick_up ?? 0 }}">
                             </div>
                            
                             <div class="col-md-2">

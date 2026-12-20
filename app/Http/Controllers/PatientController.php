@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Support\ReceiptNo;
 
 class PatientController extends Controller
 {
@@ -19,14 +20,7 @@ class PatientController extends Controller
     // 🔹 Show create form
     public function create()
     {
-        $lastPatient = DB::table('patients')->orderBy('id', 'desc')->first();
-        if ($lastPatient && $lastPatient->ip_number) {
-            preg_match('/(\d+)$/', $lastPatient->ip_number, $matches);
-            $lastNumber = isset($matches[1]) ? intval($matches[1]) : 0;
-            $newRegNo = 'Bri' . ($lastNumber + 1);
-        } else {
-            $newRegNo = 'Bri1';
-        }
+        $newRegNo = $this->nextIpNumber();
         $staff= DB::table('staff')->get();
 
         return view('patient.create', compact('newRegNo','staff'));
@@ -93,18 +87,61 @@ class PatientController extends Controller
     //     ]);
     // }
 
+    /**
+     * Next IP No: takes the last stored IP No and adds 1 to its trailing number,
+     * keeping any prefix and zero-padding (125 -> 126, VR-009 -> VR-010).
+     */
+    protected function nextIpNumber(): string
+    {
+        $last = DB::table('patients')
+            ->whereNotNull('ip_number')
+            ->where('ip_number', '!=', '')
+            ->orderBy('id', 'desc')
+            ->value('ip_number');
+
+        if (!$last) {
+            return '1';
+        }
+
+        $candidate = $this->incrementIp(trim($last));
+
+        // Skip any number that is already used
+        while (DB::table('patients')->where('ip_number', $candidate)->exists()) {
+            $candidate = $this->incrementIp($candidate);
+        }
+
+        return $candidate;
+    }
+
+    protected function incrementIp(string $value): string
+    {
+        if (preg_match('/^(.*?)(\d+)$/', $value, $m)) {
+            $next = (string) (intval($m[2]) + 1);
+            return $m[1] . str_pad($next, strlen($m[2]), '0', STR_PAD_LEFT);
+        }
+        return $value . '1';
+    }
+
   public function store(Request $request)
 {
     $request->validate($this->patientRules());
 
+    // Auto IP No: if left empty, or already taken (e.g. two people registering at once), use the next free number
+    $ipNumber = trim((string) $request->ip_number);
+    if ($ipNumber === '' || DB::table('patients')->where('ip_number', $ipNumber)->exists()) {
+        $ipNumber = $this->nextIpNumber();
+    }
+    $request->merge(['ip_number' => $ipNumber]);
+
     // 1️⃣ Insert into patients table
     $patientData = $request->only([
     'ip_number', 'date_of_admission', 'time_of_admission', 'duration_month',
-    'name', 'age', 'date_of_birth', 'gender', 'marital_status', 'occupation',
+    'name', 'age', 'date_of_birth', 'gender', 'marital_status', 'occupation', 'father_name', 'mother_name',
     'admitted_by', 'contact_number', 'contact_number_2', 'aadhar_number', 'referral_source',
     'patient_case', 'present_address', 'permanent_address', 'blood_group', 'staff_name'
 ]);
     $patientData = $this->withAgeFromDob($patientData);
+    $patientData = $this->withParentNames($patientData);
 
     // Handle photo upload
     if ($request->hasFile('photo')) {
@@ -136,6 +173,7 @@ class PatientController extends Controller
             'remarks' => 'Initial Payment'
         ]
     ];
+    $payments[0] = ReceiptNo::ensure($payments[0]);
 
     // 4️⃣ Create monthly bill (from admission date to +1 month)
     $admissionDate = Carbon::parse($request->date_of_admission);
@@ -155,12 +193,13 @@ class PatientController extends Controller
     DB::table('patient_bills')->insert([
         'patient_id' => $patientId,
         'monthly_amount' => $monthlyAmount,
+        'pick_up' => $pickup,
         'per_day' => $per_day,       
         'total_amount' => $total,
         'received_amount' => $received,
         'pending_amount' => $pending,
         'payment_mode' => $request->payment_mode,
-        'account_type' => $request->accounttype,
+        'account_type' => $request->accounttype ?? '',
         'payments' => json_encode($payments),
         'monthly_bills' => json_encode($monthlyBills),
         'created_at' => now(),
@@ -169,7 +208,7 @@ class PatientController extends Controller
 
     return response()->json([
         'success' => true,
-        'message' => 'Patient and first month billing created successfully!'
+        'message' => 'Patient (IP No: ' . $ipNumber . ') and first month billing created successfully!'
     ]);
 }
 
@@ -256,6 +295,8 @@ class PatientController extends Controller
             'aadhar_number'    => ['nullable', 'regex:/^\d{4}\s?\d{4}\s?\d{4}$/'],
             'date_of_birth'    => 'nullable|date|before_or_equal:today',
             'age'              => 'nullable|integer|min:0|max:120',
+            'father_name'      => 'nullable|string|max:255',
+            'mother_name'      => 'nullable|string|max:255',
         ];
     }
 
@@ -270,6 +311,22 @@ class PatientController extends Controller
         }
         if (array_key_exists('age', $data) && $data['age'] === '') {
             $data['age'] = null;
+        }
+        return $data;
+    }
+
+    /** Father / Mother name: skipped if the columns are not migrated yet, so saving never breaks. */
+    protected function withParentNames(array $data): array
+    {
+        foreach (['father_name', 'mother_name'] as $col) {
+            if (!array_key_exists($col, $data)) {
+                continue;
+            }
+            if (!\Illuminate\Support\Facades\Schema::hasColumn('patients', $col)) {
+                unset($data[$col]);
+                continue;
+            }
+            $data[$col] = trim((string) $data[$col]) === '' ? null : trim($data[$col]);
         }
         return $data;
     }
@@ -302,6 +359,7 @@ class PatientController extends Controller
             'mode' => $request->payment_mode,
             'remarks' => $request->remarks ?? null,
         ];
+        $newPayment = ReceiptNo::ensure($newPayment);
 
         // Decode existing payments JSON or initialize empty array
         $payments = $bill->payments ? json_decode($bill->payments, true) : [];
@@ -572,6 +630,8 @@ public function update(Request $request, $id)
         'gender' => 'nullable|string|max:20',
         'marital_status' => 'nullable|string|max:50',
         'occupation' => 'nullable|string|max:255',
+        'father_name' => 'nullable|string|max:255',
+        'mother_name' => 'nullable|string|max:255',
         'admitted_by' => 'nullable|string|max:255',
         'contact_number' => 'required|string|max:15',
         'contact_number_2' => 'nullable|string|max:15',
@@ -593,11 +653,12 @@ public function update(Request $request, $id)
     // 2️⃣ Update patient details
     $patientData = $request->only([
         'ip_number', 'date_of_admission', 'time_of_admission','duration_month',
-        'name', 'age', 'date_of_birth', 'gender', 'marital_status', 'occupation',
+        'name', 'age', 'date_of_birth', 'gender', 'marital_status', 'occupation', 'father_name', 'mother_name',
         'admitted_by', 'contact_number', 'contact_number_2', 'aadhar_number', 'referral_source',
         'present_address', 'permanent_address'
     ]);
     $patientData = $this->withAgeFromDob($patientData);
+    $patientData = $this->withParentNames($patientData);
 
     // Handle photo upload if new file given
     if ($request->hasFile('photo')) {
@@ -647,7 +708,7 @@ public function update(Request $request, $id)
             'received_amount' => $received,
             'pending_amount' => $pending,
             'payment_mode' => $request->payment_mode,
-            'account_type' => $request->accounttype,
+            'account_type' => $request->accounttype ?? '',
             'monthly_bills' => json_encode($monthlyBills),
             'payment_date' => now(),
             'remarks' => $request->remarks ?? null,
@@ -666,7 +727,7 @@ public function update(Request $request, $id)
             'received_amount' => $received,
             'pending_amount' => $pending,
             'payment_mode' => $request->payment_mode,
-            'account_type' => $request->accounttype,
+            'account_type' => $request->accounttype ?? '',
             'monthly_bills' => json_encode($monthlyBills),
             'payment_date' => now(),
             'remarks' => $request->remarks ?? null,
@@ -1114,6 +1175,40 @@ public function getPayment($ip_number, $index)
     return response()->json($payments[$index] ?? []);
 }
 
+/** Monthly Patient Bill > Payment History > Download: one payment as a PDF receipt. */
+public function paymentReceiptPdf(Request $req)
+{
+    $req->validate([
+        'ip'    => 'required|string',
+        'index' => 'required|integer|min:0',
+    ]);
+
+    $bill = DB::table('patient_bills')
+        ->join('patients', 'patient_bills.patient_id', '=', 'patients.id')
+        ->where('patients.ip_number', $req->ip)
+        ->select('patient_bills.payments', 'patients.name', 'patients.ip_number')
+        ->first();
+
+    $payments = json_decode($bill->payments ?? '[]', true) ?: [];
+    $payment  = $payments[(int) $req->index] ?? null;
+    abort_unless($bill && $payment, 404, 'Payment not found');
+
+    $pdf = Pdf::loadView('patient.payment_receipt_pdf', [
+        'name'    => $bill->name,
+        'ip'      => $bill->ip_number,
+        'payment' => $payment,
+    ])->setPaper('a5');
+
+    // e.g. "KANAGARAJ B (VRC_26_63) - 14.12.26-UPI.pdf"
+    $date = !empty($payment['date']) ? Carbon::parse($payment['date'])->format('d.m.y') : '';
+    $ipPart = mb_strtoupper(preg_replace('#[\\\\/\s]+#', '_', trim((string) $bill->ip_number)));
+    $file = mb_strtoupper(trim($bill->name)) . ($ipPart !== '' ? ' (' . $ipPart . ')' : '') . ' - ' . $date
+        . (!empty($payment['mode']) ? '-' . mb_strtoupper($payment['mode']) : '');
+    $file = preg_replace('#[\\\\/:*?"<>|]+#', '-', $file);
+
+    return $pdf->download(trim(preg_replace('/\s+/', ' ', $file)) . '.pdf');
+}
+
 public function updatePayment(Request $req)
 {
     // Fetch patient bill using IP number
@@ -1131,12 +1226,13 @@ public function updatePayment(Request $req)
     $payments = json_decode($bill->payments ?? '[]', true);
 
     // Update specific payment index
-    $payments[$req->payment_index] = [
+    // (keeps the payment's receipt number)
+    $payments[$req->payment_index] = ReceiptNo::ensure(array_merge($payments[$req->payment_index] ?? [], [
         'date' => $req->date,
         'amount' => $req->amount,
         'mode' => $req->mode,
         'remarks' => $req->remarks,
-    ];
+    ]));
 
     // Recalculate received amount (sum of all payment amounts)
     $receivedAmount = array_sum(array_column($payments, 'amount'));
